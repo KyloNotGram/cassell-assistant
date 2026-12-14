@@ -25,6 +25,10 @@ BLANK = (640, 665)  # vùng trống, chạm vào để đóng popup
 # Màn có gói bán tiền thật: (640, 665) là gói quà, nên chỉ được chạm thanh tiêu đề, nơi không có nút nào.
 PAY_PAGES = ("nap_page", "gift_page")
 PAY_BLANK = (640, 28)
+# Bảng mời mua gói "Hoàn Trả" tự bật lên: chỉ bấm đúng nút X của nó. Nút X giống nhiều hộp khác nên nhận bảng bằng dòng chữ.
+AD = "ad_hoan_tra"
+AD_AT = {"region": [770, 185, 995, 255]}
+AD_CLOSE = (1104, 171)
 SUPPORT_REACH = 420         # nút hỗ trợ dính ở mép màn hình, bảng của nó mở ra rộng tới đây
 SUPPORT_SLOTS = (585, 420)  # độ cao để đỗ nút hỗ trợ: giữa Shop và avatar; chỗ thứ hai dùng khi cần bấm đúng đó
 PAY_ZONES = ([630, 18, 650, 38], [195, 12, 255, 54], [0, 90, 190, 600])  # thanh tiêu đề, nút về sảnh, menu trái
@@ -395,6 +399,12 @@ class Bot:
             self.tap(*back.center)
             self._tapped = False
             self.sleep(3)
+            return True
+        if AD in self.tpl.names() and self.see(screen, AD, AD_AT):
+            self.log("  Đóng bảng mời mua gói")
+            self.tap(*AD_CLOSE)
+            self._tapped = False
+            self.sleep(1.5)
             return True
         for name in self.tpl.names():
             if not name.startswith("popup_"):

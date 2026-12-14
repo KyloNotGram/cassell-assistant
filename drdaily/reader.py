@@ -137,7 +137,10 @@ class Reader:
                 continue
             blob = np.where(labels == i, big, 0)[y:y + h, x:x + w]
             found = [self._shape(blob)]
-            if w > 1.1 * h:  # hai chữ số dính nhau (vd. "40"): thử các chỗ cắt, lấy chỗ cả hai nửa cùng khớp nhất
+            if w > 1.7 * h:  # từ ba chữ số dính nhau (vd. "445"): tách dần từ trái, không chắc số nào thì bỏ cả mảng
+                text = self._digits(blob, h)
+                found = [(0, c) for c in text or [None]]
+            elif w > 1.1 * h:  # hai chữ số dính nhau (vd. "40"): thử các chỗ cắt, lấy chỗ cả hai nửa cùng khớp nhất
                 found = max(([self._shape(blob[:, :c]), self._shape(blob[:, c:])] for c in range(int(w * .35), int(w * .65))),
                             key=lambda pair: min(score for score, _ in pair))
             out += [(c, h) for _, c in found]

@@ -177,3 +177,8 @@ def test_academy_battle_is_skipped(monkeypatch):
 def test_skip_box_is_read_even_under_floating_envelope():
     assert pvp.skips(img("dk3")) and pvp.skips(img("q3")) and pvp.skips(img("dk_lixi"))
     assert not pvp.skips(img("dk_untick"))
+
+
+def test_reads_three_digits_touching_each_other():
+    read = [Reader().power(img("dk_dinh3"), [x - 95, 418, x + 95, 446]) for x in (464, 773, 1078)]
+    assert read == [44530, 14455, 50363]
