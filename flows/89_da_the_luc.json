@@ -1,0 +1,17 @@
+{
+ "id": "da_the_luc",
+ "section": "vip",
+ "order": 89,
+ "name": "Dùng Đá Thể Lực (Đá Triết Gia)",
+ "description": "Khi đủ năng lượng thì đổi hết lấy Rương Tiếp Tế Thể Lực, rương để trong túi đồ. Các Đá Triết Gia khác sẽ được cập nhật sau.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "repeat": true,
+ "steps": [
+  {
+   "do": "gift",
+   "mode": "stone"
+  }
+ ]
+}

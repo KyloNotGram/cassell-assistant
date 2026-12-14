@@ -1,0 +1,16 @@
+{
+ "id": "roll_da_triet_gia",
+ "section": "su_kien",
+ "order": 70,
+ "name": "Roll Đá Triết Gia miễn phí",
+ "description": "Sảnh Sự Kiện, Đá Triết Gia: roll 1 lần miễn phí mỗi ngày. Không dùng vé hay Kim Cương.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "steps": [
+  {
+   "do": "gift",
+   "mode": "roll"
+  }
+ ]
+}

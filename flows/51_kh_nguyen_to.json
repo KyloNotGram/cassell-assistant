@@ -1,0 +1,17 @@
+{
+ "id": "kh_nguyen_to",
+ "section": "nang_cao",
+ "order": 51,
+ "name": "KH Nguyên Tố: Nhận thưởng treo máy",
+ "description": "Chi Viện, KH Nguyên Tố, nhận phần Nhân Tố Nguyên Tố đang tích. Không nâng cấp nguyên tố.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "repeat": true,
+ "steps": [
+  {
+   "do": "gift",
+   "mode": "element"
+  }
+ ]
+}

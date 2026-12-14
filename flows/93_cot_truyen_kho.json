@@ -1,0 +1,41 @@
+{
+ "id": "cot_truyen_kho",
+ "battles": true,
+ "section": "tham_hiem",
+ "order": 93,
+ "name": "Cốt truyện chính: ải khó",
+ "description": "Tự động khiêu chiến từ ải khó đang dở tới khi thua, hết Thể Lực hoặc hết giờ. 5 Thể Lực mỗi trận. Bật dùng rương thì game tự mở Rương Tiếp Tế Thể Lực trong túi khi thiếu, có thể dùng hết rương.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "options": [
+  {
+   "key": "phut",
+   "label": "Thời gian tối đa",
+   "default": "60 phút",
+   "values": {
+    "10 phút": 10,
+    "30 phút": 30,
+    "60 phút": 60,
+    "Tới khi thua": 0
+   }
+  },
+  {
+   "key": "ruong",
+   "label": "Tự dùng rương Thể Lực",
+   "default": "Không",
+   "values": {
+    "Không": false,
+    "Có": true
+   }
+  }
+ ],
+ "steps": [
+  {
+   "do": "explore",
+   "mode": "story",
+   "minutes": "${phut}",
+   "chests": "${ruong}"
+  }
+ ]
+}

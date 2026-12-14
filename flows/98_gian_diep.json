@@ -1,0 +1,21 @@
+{
+ "id": "gian_diep",
+ "section": "theo_gio",
+ "order": 98,
+ "name": "Lối Chơi Hạn Giờ: Ai Là Gián Điệp",
+ "description": "Thứ 7 và chủ nhật từ 10:00 đến 22:59: tự ghép trận rồi treo máy, đủ số trận trong tuần thì thôi, sau đó nhận thưởng nhiệm vụ tuần. Không mô tả, không bỏ phiếu.",
+ "spends": false,
+ "verified": false,
+ "default": false,
+ "repeat": true,
+ "opens": "10:00",
+ "closed": [0, 1, 2, 3, 4],
+ "hide_closed": true,
+ "options": [
+  {"key": "tran", "label": "Số trận mỗi tuần", "default": "3", "range": [1, 10]},
+  {"key": "cho", "label": "Chờ ghép tối đa (phút)", "default": "10", "range": [1, 60]}
+ ],
+ "steps": [
+  {"do": "spy", "count": "${tran}", "wait": "${cho}"}
+ ]
+}

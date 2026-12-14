@@ -1,0 +1,17 @@
+{
+ "id": "the_vip",
+ "section": "vip",
+ "order": 87,
+ "name": "Nhận quà Thẻ Tuần / Tháng / Vĩnh Viễn",
+ "description": "Bấm Nhận Ngay một lần cho các thẻ bạn đang có. Không bao giờ mua thẻ.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "repeat": true,
+ "steps": [
+  {
+   "do": "gift",
+   "mode": "cards"
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "id": "ban_tron",
+ "section": "theo_gio",
+ "order": 55,
+ "name": "Lối Chơi Hạn Giờ: Ủy Thác Đấu Trường Bàn Tròn",
+ "description": "Thứ 2, 4, 6, 7 từ 05:00 đến 21:00: tick Ủy Thác cho mọi đội để Hội Trưởng/Hội Phó điều động. Đội đã ủy thác thì giữ nguyên. Không tự bố trí hay đánh.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "opens": "05:00",
+ "closes": "21:00",
+ "closed": [1, 3, 6],
+ "hide_closed": true,
+ "steps": [
+  {"do": "round_table"}
+ ]
+}

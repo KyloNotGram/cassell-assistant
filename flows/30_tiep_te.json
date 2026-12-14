@@ -1,0 +1,32 @@
+{
+ "id": "tiep_te",
+ "order": 30,
+ "name": "Mở Tiếp Tế Chiến Thuật (miễn phí)",
+ "description": "Chỉ bấm khi nút đang ghi Miễn phí.",
+ "spends": false,
+ "verified": false,
+ "default": false,
+ "steps": [
+  {
+   "do": "goto_task",
+   "image": "task_supply",
+   "after": 5
+  },
+  {
+   "do": "wait",
+   "image": "free_supply",
+   "threshold": 0.78,
+   "timeout": 15
+  },
+  {
+   "do": "tap_xy",
+   "at": [
+    876,
+    625
+   ],
+   "require": "free_supply",
+   "threshold": 0.78,
+   "after": 3
+  }
+ ]
+}

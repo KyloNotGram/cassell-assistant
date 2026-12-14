@@ -1,0 +1,79 @@
+{
+ "spends": false,
+ "verified": false,
+ "default": false,
+ "id": "odin",
+ "order": 41,
+ "name": "Vực Sâu Odin (5 lượt miễn phí)",
+ "description": "Khiêu chiến hết lượt miễn phí, bỏ qua từng trận. Đầu tuần tự kéo cơ quan, khiêu chiến nhanh và bấm Chọn nhanh chiến lợi phẩm theo ưu tiên bạn đặt trong game. Không dùng Kim Cương.",
+ "steps": [
+  {
+   "do": "tap_xy",
+   "at": [
+    1025,
+    425
+   ],
+   "require": "home_anchor",
+   "after": 4,
+   "expect": "nibel_odin",
+   "expect_threshold": 0.7
+  },
+  {
+   "do": "tap",
+   "image": "nibel_odin",
+   "threshold": 0.7,
+   "after": 4,
+   "expect": [
+    "odin_fight",
+    "odin_retry",
+    "odin_lever",
+    "odin_quick",
+    "odin_pick"
+   ],
+   "expect_threshold": 0.8
+  },
+  {
+   "do": "odin_ready"
+  },
+  {
+   "do": "repeat",
+   "times": 5,
+   "steps": [
+    {
+     "do": "wait",
+     "image": "odin_free"
+    },
+    {
+     "do": "tap",
+     "image": [
+      "odin_fight",
+      "odin_retry"
+     ],
+     "threshold": 0.8,
+     "timeout": 40,
+     "after": 6,
+     "region": [
+      1050,
+      630,
+      1240,
+      700
+     ]
+    },
+    {
+     "do": "skip_battle",
+     "image": [
+      "popup_blank_battle_end",
+      "popup_blank_battle_end2",
+      "popup_blank_reward"
+     ],
+     "timeout": 150
+    },
+    {
+     "do": "odin_ready"
+    }
+   ],
+   "while": "odin_free",
+   "while_timeout": 25
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "id": "can_quet_thuong",
+ "order": 20,
+ "name": "Càn quét ải thường (200 Thể Lực)",
+ "description": "Càn quét x10 bốn lần ở ải cao nhất. Xong cả nhiệm vụ Tiêu 200 Thể Lực và Ải thường.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "steps": [
+  {
+   "do": "goto_task",
+   "image": "task_stamina200",
+   "after": 5
+  },
+  {
+   "do": "tap",
+   "image": "btn_sweep",
+   "after": 2.5
+  },
+  {
+   "do": "tap",
+   "image": "sweep_x10",
+   "popups": false,
+   "after": 4
+  },
+  {
+   "do": "tap",
+   "image": "sweep_again",
+   "popups": false,
+   "after": 4
+  },
+  {
+   "do": "tap",
+   "image": "sweep_again",
+   "popups": false,
+   "after": 4
+  },
+  {
+   "do": "tap",
+   "image": "sweep_again",
+   "popups": false,
+   "after": 4
+  }
+ ]
+}

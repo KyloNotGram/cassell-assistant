@@ -1,0 +1,17 @@
+{
+ "id": "hu_canh_boss",
+ "battles": true,
+ "section": "nang_cao",
+ "order": 52,
+ "name": "Hư Cảnh Mê Vực: BOSS hằng ngày",
+ "description": "Mùa giải, Tái Tạo Dị Chất: đánh BOSS một trận bằng đội hình đang đặt để lấy thưởng ngày. Đã nhận thưởng thì không đánh nữa.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "steps": [
+  {
+   "do": "realm",
+   "mode": "boss"
+  }
+ ]
+}

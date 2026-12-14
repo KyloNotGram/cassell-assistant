@@ -1,0 +1,31 @@
+{
+ "id": "hu_canh_vuot_ai",
+ "battles": true,
+ "section": "tham_hiem",
+ "order": 94,
+ "name": "Hư Cảnh Mê Vực: Vượt ải",
+ "description": "Mùa giải, Thử Thách Phân Tách: bật Tự động khiêu chiến và Thử lại 10 lần sau khi thất bại, rồi để game đánh từ ải đang dở tới khi dừng hoặc hết giờ. Không tốn Thể Lực.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "options": [
+  {
+   "key": "phut",
+   "label": "Thời gian tối đa",
+   "default": "60 phút",
+   "values": {
+    "10 phút": 10,
+    "30 phút": 30,
+    "60 phút": 60,
+    "Tới khi thua": 0
+   }
+  }
+ ],
+ "steps": [
+  {
+   "do": "realm",
+   "mode": "stages",
+   "minutes": "${phut}"
+  }
+ ]
+}

@@ -1,0 +1,195 @@
+{
+ "spends": false,
+ "verified": false,
+ "default": false,
+ "id": "uy_thac",
+ "order": 43,
+ "name": "Ủy Thác Học Viện",
+ "description": "Chưa có thư thì đổi từng cái ở Shop Đấu Trường (1500 điểm, mỗi bậc tối đa 2 cái một ngày) rồi Thực hiện nhanh. Giá khác 1500 thì dừng.",
+ "options": [
+  {
+   "key": "bac",
+   "label": "Bậc",
+   "default": "Đại Cao Thủ (cao nhất hiện tại)",
+   "values": {
+    "Đại Cao Thủ (cao nhất hiện tại)": "dct",
+    "Cao Thủ": "ct"
+   }
+  },
+  {
+   "key": "so",
+   "label": "Số lượng",
+   "default": "1",
+   "values": {
+    "1": 1,
+    "2": 2
+   }
+  }
+ ],
+ "steps": [
+  {
+   "do": "repeat",
+   "times": "${so}",
+   "steps": [
+    {
+     "do": "home"
+    },
+    {
+     "do": "tap_xy",
+     "at": [
+      1175,
+      370
+     ],
+     "require": "home_anchor",
+     "after": 4,
+     "expect": "commission_entry",
+     "expect_threshold": 0.75
+    },
+    {
+     "do": "tap",
+     "image": "commission_entry",
+     "threshold": 0.75,
+     "after": 4,
+     "expect": [
+      "commission_quick",
+      "commission_accept"
+     ],
+     "expect_threshold": 0.75
+    },
+    {
+     "do": "note",
+     "image": "tier_title_dct",
+     "found": "Ủy thác cao nhất hiện tại: Đại Cao Thủ",
+     "missing": "Bậc ủy thác cao nhất đã đổi, cần cập nhật ứng dụng"
+    },
+    {
+     "do": "tap",
+     "image": "tier_tab_${bac}",
+     "threshold": 0.75,
+     "after": 3,
+     "unless": "tier_title_${bac}"
+    },
+    {
+     "do": "wait",
+     "image": "tier_title_${bac}"
+    },
+    {
+     "do": "tap",
+     "image": "commission_accept",
+     "threshold": 0.8,
+     "after": 3,
+     "unless": "commission_quick",
+     "unless_threshold": 0.75
+    },
+    {
+     "do": "tap_xy",
+     "at": [
+      780,
+      374
+     ],
+     "require": "letter_source",
+     "popups": false,
+     "after": 5,
+     "unless": "commission_quick",
+     "unless_threshold": 0.75,
+     "expect": "shop_letter_${bac}"
+    },
+    {
+     "do": "tap",
+     "image": "shop_letter_${bac}",
+     "popups": false,
+     "after": 3,
+     "unless": "commission_quick",
+     "unless_threshold": 0.75
+    },
+    {
+     "do": "wait",
+     "image": "buy_letter_title_${bac}",
+     "popups": false,
+     "unless": "commission_quick",
+     "unless_threshold": 0.75
+    },
+    {
+     "do": "wait",
+     "image": "buy_letter_qty1",
+     "popups": false,
+     "unless": "commission_quick",
+     "unless_threshold": 0.75
+    },
+    {
+     "do": "wait",
+     "image": "buy_letter_price",
+     "popups": false,
+     "unless": "commission_quick",
+     "unless_threshold": 0.75
+    },
+    {
+     "do": "tap",
+     "image": "shop_buy",
+     "popups": false,
+     "after": 3,
+     "unless": "commission_quick",
+     "unless_threshold": 0.75,
+     "fixed": true
+    },
+    {
+     "do": "home",
+     "unless": "commission_quick",
+     "unless_threshold": 0.75
+    },
+    {
+     "do": "tap_xy",
+     "at": [
+      1175,
+      370
+     ],
+     "require": "home_anchor",
+     "after": 4,
+     "expect": "commission_entry",
+     "expect_threshold": 0.75,
+     "unless": "commission_quick",
+     "unless_threshold": 0.75
+    },
+    {
+     "do": "tap",
+     "image": "commission_entry",
+     "threshold": 0.75,
+     "after": 4,
+     "expect": [
+      "commission_quick",
+      "commission_accept"
+     ],
+     "expect_threshold": 0.75,
+     "unless": "commission_quick",
+     "unless_threshold": 0.75
+    },
+    {
+     "do": "tap",
+     "image": "tier_tab_${bac}",
+     "threshold": 0.75,
+     "after": 3,
+     "unless": "tier_title_${bac}"
+    },
+    {
+     "do": "wait",
+     "image": "tier_title_${bac}",
+     "unless": "commission_quick",
+     "unless_threshold": 0.75
+    },
+    {
+     "do": "tap",
+     "image": "commission_quick",
+     "threshold": 0.75,
+     "popups": false,
+     "after": 4
+    },
+    {
+     "do": "wait",
+     "image": "commission_accept",
+     "threshold": 0.8,
+     "timeout": 20
+    }
+   ]
+  }
+ ]
+}

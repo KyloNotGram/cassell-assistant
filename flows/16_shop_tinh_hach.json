@@ -1,0 +1,37 @@
+{
+ "id": "shop_tinh_hach",
+ "section": "shop",
+ "order": 16,
+ "name": "Shop Kim Cương: Tinh Hạch Hồn Khí",
+ "description": "300 Kim Cương mỗi cái. Đã tự mua tay trong ngày thì chỉ mua phần còn thiếu.",
+ "spends": true,
+ "verified": false,
+ "default": false,
+ "each": 300,
+ "options": [
+  {
+   "key": "so",
+   "label": "Số lượng mỗi ngày",
+   "default": "4",
+   "values": {
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5,
+    "6": 6,
+    "7": 7,
+    "8": 8,
+    "9": 9,
+    "10": 10
+   }
+  }
+ ],
+ "steps": [
+  {
+   "do": "buy",
+   "item": "tinh_hach",
+   "count": "${so}"
+  }
+ ]
+}

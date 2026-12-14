@@ -1,0 +1,53 @@
+{
+ "spends": false,
+ "verified": false,
+ "default": false,
+ "id": "dien_tap",
+ "order": 40,
+ "name": "Diễn Tập Chiến Thuật",
+ "description": "Càn quét ải cao nhất của kho báu bạn chọn. Mỗi lượt tốn 10 Thể Lực.",
+ "options": [
+  {
+   "key": "kho",
+   "label": "Kho báu",
+   "default": "Kho Báu Vàng",
+   "values": {
+    "Kho Báu Vàng": "drill_gold",
+    "Rèn Luyện Kinh Nghiệm": "drill_exp",
+    "Thu Thập Phụ Tùng": "drill_parts"
+   }
+  },
+  {
+   "key": "luot",
+   "label": "Số lượt",
+   "default": "1 lượt",
+   "values": {
+    "1 lượt": 1,
+    "3 lượt": 3
+   }
+  }
+ ],
+ "steps": [
+  {
+   "do": "goto_task",
+   "image": "task_drill",
+   "after": 4
+  },
+  {
+   "do": "tap",
+   "image": "${kho}",
+   "after": 4
+  },
+  {
+   "do": "tap",
+   "image": "drill_sweep${luot}",
+   "region": [
+    840,
+    560,
+    1185,
+    640
+   ],
+   "after": 4
+  }
+ ]
+}

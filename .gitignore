@@ -1,0 +1,9 @@
+.venv/
+data/
+__pycache__/
+build/
+dist/
+.pytest_cache/
+# Ảnh chụp màn hình game thật: có tên người chơi, tên Hội, lực chiến. Đừng đưa lên kho.
+tests/**/*.png
+*.log

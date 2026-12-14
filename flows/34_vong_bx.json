@@ -1,0 +1,50 @@
+{
+ "id": "vong_bx",
+ "order": 34,
+ "name": "Cầu Nguyện BX Định Mệnh (miễn phí)",
+ "description": "Nguyện X1 khi nút đang ghi Miễn phí. Không dùng vật phẩm hay Kim Cương.",
+ "spends": false,
+ "verified": false,
+ "default": false,
+ "steps": [
+  {
+   "do": "tap_xy",
+   "at": [
+    1165,
+    687
+   ],
+   "require": "home_anchor",
+   "after": 4,
+   "expect": "recruit_title"
+  },
+  {
+   "do": "tap_xy",
+   "at": [
+    168,
+    398
+   ],
+   "require": "recruit_title",
+   "after": 4,
+   "expect": "wheel_x1"
+  },
+  {
+   "do": "repeat",
+   "times": 2,
+   "while": "free_wheel",
+   "while_threshold": 0.78,
+   "while_timeout": 12,
+   "steps": [
+    {
+     "do": "tap_xy",
+     "at": [
+      845,
+      628
+     ],
+     "require": "free_wheel",
+     "threshold": 0.78,
+     "after": 6
+    }
+   ]
+  }
+ ]
+}

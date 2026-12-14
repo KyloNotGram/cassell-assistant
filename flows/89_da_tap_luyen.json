@@ -1,0 +1,17 @@
+{
+ "id": "da_tap_luyen",
+ "section": "vip",
+ "order": 89,
+ "name": "Đá Tập Luyện (Hiệp Hội Giả Kim)",
+ "description": "Dùng hết năng lượng để cộng giờ buff ma trận, bấm Nhận Thưởng, rồi thoát và Vào Nhanh. Chỉ cộng giờ được khi bạn đang là chủ ma trận; nhận thưởng thì lần chạy nào cũng làm.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "repeat": true,
+ "steps": [
+  {
+   "do": "gift",
+   "mode": "matrix"
+  }
+ ]
+}

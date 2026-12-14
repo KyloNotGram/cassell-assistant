@@ -1,0 +1,16 @@
+{
+ "id": "qua_hu_canh",
+ "section": "nhan_thuong",
+ "order": 85,
+ "name": "Chiêu Mộ: Quà Miễn Phí Hư Cảnh",
+ "description": "Chiêu Mộ, Thuật Toán Thông Minh, Shop, Giai đoạn 1: nhận Quà Miễn Phí Hư Cảnh 1 lần mỗi ngày. Các gói bán tiền trong shop này đều bị khóa.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "steps": [
+  {
+   "do": "gift",
+   "mode": "void"
+  }
+ ]
+}

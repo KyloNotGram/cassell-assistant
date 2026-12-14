@@ -1,0 +1,32 @@
+{
+ "id": "boc_que",
+ "order": 32,
+ "name": "Bốc Quẻ Linh Cảnh (miễn phí)",
+ "description": "Chỉ bấm khi nút đang ghi Miễn phí.",
+ "spends": false,
+ "verified": false,
+ "default": false,
+ "steps": [
+  {
+   "do": "goto_task",
+   "image": "task_fortune",
+   "after": 5
+  },
+  {
+   "do": "wait",
+   "image": "free_fortune",
+   "threshold": 0.78,
+   "timeout": 15
+  },
+  {
+   "do": "tap_xy",
+   "at": [
+    869,
+    660
+   ],
+   "require": "free_fortune",
+   "threshold": 0.78,
+   "after": 3
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "id": "hu_canh_treo_may",
+ "section": "nang_cao",
+ "order": 53,
+ "name": "Hư Cảnh Mê Vực: Nhận thưởng (2 chỗ)",
+ "description": "Nhận thưởng xếp hạng lực chiến ở nút Thưởng và rương treo máy ở Thử Thách Phân Tách, xem lại ở mọi lần chạy.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "repeat": true,
+ "steps": [
+  {
+   "do": "realm",
+   "mode": "idle"
+  }
+ ]
+}

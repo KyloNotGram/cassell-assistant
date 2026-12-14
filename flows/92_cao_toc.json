@@ -1,0 +1,31 @@
+{
+ "id": "cao_toc",
+ "battles": true,
+ "section": "tham_hiem",
+ "order": 92,
+ "name": "Nibelungen: Cao Tốc Tuần Hoàn",
+ "description": "Bật Tự động khiêu chiến và Thử lại 10 lần sau khi thất bại, rồi để game đánh tới khi dừng hoặc hết giờ. Không tốn Thể Lực.",
+ "spends": false,
+ "verified": false,
+ "default": false,
+ "options": [
+  {
+   "key": "phut",
+   "label": "Thời gian tối đa",
+   "default": "60 phút",
+   "values": {
+    "10 phút": 10,
+    "30 phút": 30,
+    "60 phút": 60,
+    "Tới khi thua": 0
+   }
+  }
+ ],
+ "steps": [
+  {
+   "do": "explore",
+   "mode": "highway",
+   "minutes": "${phut}"
+  }
+ ]
+}

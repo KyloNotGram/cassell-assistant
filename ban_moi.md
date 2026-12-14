@@ -1,0 +1,3 @@
+- Tự cập nhật hiện tiến độ tải và nội dung bản mới.
+- Có thông báo ở khay hệ thống khi bản mới đã tải hoặc đã cài xong.
+- Mất mạng lúc tìm bản mới thì thử lại sau 30 phút.

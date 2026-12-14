@@ -1,0 +1,30 @@
+{
+ "id": "doi_khang",
+ "section": "pvp",
+ "order": 46,
+ "name": "Đối Kháng Vô Song: đánh người yếu nhất",
+ "description": "Đánh hết lượt miễn phí, rồi dùng vé tới khi còn 9 vé, sau đó nhận thưởng. Chủ nhật chốt mùa (13/12/2026, mỗi 2 tuần) thì đợi tới 21:50 mới đánh.",
+ "spends": false,
+ "verified": false,
+ "default": false,
+ "options": [
+  {
+   "key": "chot",
+   "label": "Chủ nhật chốt mùa",
+   "default": "Đánh hết vé",
+   "values": {
+    "Đánh hết vé": 0,
+    "Vẫn giữ 9 vé": 9
+   }
+  }
+ ],
+ "steps": [
+  {
+   "do": "pvp",
+   "mode": "duel",
+   "keep": 9,
+   "final_keep": "${chot}"
+  }
+ ],
+ "season": true
+}

@@ -1,0 +1,17 @@
+{
+ "id": "nhat_ky_trang_vien",
+ "section": "nhan_thuong",
+ "order": 83,
+ "name": "Nhận thưởng Trang Viên (Nhật Ký)",
+ "description": "Trang Viên, Nhật Ký, bấm Nhận hết một lần. Quà có khi bạn bè giúp đánh kẻ xâm nhập.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "repeat": true,
+ "steps": [
+  {
+   "do": "gift",
+   "mode": "diary"
+  }
+ ]
+}

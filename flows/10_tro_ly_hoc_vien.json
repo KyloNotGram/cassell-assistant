@@ -1,0 +1,38 @@
+{
+ "id": "tro_ly",
+ "order": 10,
+ "name": "Trợ Lý Học Viện (Thực hiện nhanh)",
+ "description": "Chạy Trợ Lý của game theo cấu hình bạn đặt trong game: Trang Viên, Săn Bắn, Nibelungen, Hội, Shop, Đấu Trường...",
+ "spends": true,
+ "diamonds": [["Rương Tiếp Tế Thể Lực ×12", 1160], ["Elementium Cam", 900]],
+ "verified": false,
+ "default": false,
+ "steps": [
+  {
+   "do": "tap_xy",
+   "at": [
+    912,
+    575
+   ],
+   "require": "home_anchor",
+   "after": 2
+  },
+  {
+   "do": "wait",
+   "image": "assistant_title"
+  },
+  {
+   "do": "tap",
+   "image": "assistant_run",
+   "after": 4
+  },
+  {
+   "do": "tap",
+   "image": "assistant_done",
+   "timeout": 600,
+   "popups": false,
+   "after": 2
+  }
+ ],
+ "repeat": true
+}

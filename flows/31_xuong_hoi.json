@@ -1,0 +1,32 @@
+{
+ "id": "xuong_hoi",
+ "order": 31,
+ "name": "Chế tạo Xưởng Hội (miễn phí)",
+ "description": "Chỉ bấm khi nút đang ghi Miễn phí.",
+ "spends": false,
+ "verified": false,
+ "default": false,
+ "steps": [
+  {
+   "do": "goto_task",
+   "image": "task_workshop",
+   "after": 5
+  },
+  {
+   "do": "wait",
+   "image": "free_workshop",
+   "threshold": 0.78,
+   "timeout": 15
+  },
+  {
+   "do": "tap_xy",
+   "at": [
+    836,
+    669
+   ],
+   "require": "free_workshop",
+   "threshold": 0.78,
+   "after": 3
+  }
+ ]
+}

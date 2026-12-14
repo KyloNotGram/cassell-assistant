@@ -1,0 +1,32 @@
+{
+ "id": "song_gio",
+ "battles": true,
+ "section": "pvp",
+ "order": 44,
+ "name": "Sóng Gió Học Viện: đánh đủ số trận rồi nhận thưởng",
+ "description": "Ghép trận, bỏ qua trận, không cần biết thắng thua; thắng thì lật thẻ thưởng. Xong thì nhận thưởng ngày và thưởng cấp bậc.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "closed": [
+  4
+ ],
+ "options": [
+  {
+   "key": "tran",
+   "label": "Số trận",
+   "default": "10",
+   "range": [
+    6,
+    99
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "do": "pvp",
+   "mode": "academy",
+   "count": "${tran}"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "id": "can_quet_kho",
+ "order": 21,
+ "name": "Càn quét ải khó (5 Thể Lực)",
+ "description": "Càn quét ải khó 1 lần.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "steps": [
+  {
+   "do": "goto_task",
+   "image": "task_sweep_hard",
+   "after": 5
+  },
+  {
+   "do": "tap",
+   "image": "btn_sweep",
+   "after": 2.5
+  },
+  {
+   "do": "tap",
+   "image": "sweep_x1",
+   "popups": false,
+   "after": 4
+  }
+ ]
+}

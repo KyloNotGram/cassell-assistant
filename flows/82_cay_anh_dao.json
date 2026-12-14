@@ -1,0 +1,17 @@
+{
+ "id": "cay_anh_dao",
+ "section": "nhan_thuong",
+ "order": 82,
+ "name": "Hội: nhận mốc Cây Thần Anh Đào",
+ "description": "Chỉ nhận các mốc đang sáng, không tưới. Điểm tăng dần trong ngày nên lượt chạy buổi tối sẽ quét lại.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "repeat": true,
+ "steps": [
+  {
+   "do": "gift",
+   "mode": "tree"
+  }
+ ]
+}

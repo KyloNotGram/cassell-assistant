@@ -1,0 +1,30 @@
+{
+ "id": "shop_doi_khang",
+ "section": "shop",
+ "order": 17,
+ "name": "Shop Kim Cương: Chứng Nhận Đối Kháng",
+ "description": "50 Kim Cương mỗi cái. Đã tự mua tay trong ngày thì chỉ mua phần còn thiếu.",
+ "spends": true,
+ "verified": false,
+ "default": false,
+ "each": 50,
+ "options": [
+  {
+   "key": "so",
+   "label": "Số lượng mỗi ngày",
+   "default": "3",
+   "values": {
+    "1": 1,
+    "2": 2,
+    "3": 3
+   }
+  }
+ ],
+ "steps": [
+  {
+   "do": "buy",
+   "item": "doi_khang",
+   "count": "${so}"
+  }
+ ]
+}

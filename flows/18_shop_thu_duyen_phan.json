@@ -1,0 +1,37 @@
+{
+ "id": "shop_thu",
+ "section": "shop",
+ "order": 18,
+ "name": "Shop Trang Viên: Thư Duyên Phận",
+ "description": "Chỉ mua bằng Hoa (5000 mỗi thư). Mua xong thì làm mới miễn phí để tìm thư tiếp, tới khi thiếu Hoa hoặc hết lượt miễn phí.",
+ "spends": false,
+ "verified": false,
+ "default": false,
+ "options": [
+  {
+   "key": "so",
+   "label": "Số thư",
+   "default": "Nhiều nhất có thể",
+   "values": {
+    "Nhiều nhất có thể": 99,
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5,
+    "6": 6,
+    "7": 7,
+    "8": 8,
+    "9": 9,
+    "10": 10
+   }
+  }
+ ],
+ "steps": [
+  {
+   "do": "buy",
+   "item": "thu",
+   "count": "${so}"
+  }
+ ]
+}

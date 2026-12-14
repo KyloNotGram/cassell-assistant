@@ -1,0 +1,16 @@
+{
+ "id": "phuc_loi",
+ "section": "nhan_thuong",
+ "order": 88,
+ "name": "Phúc Lợi: quà sự kiện",
+ "description": "Khế Ước Luân Hồi: nhận ngày đang mở. Lời Thề Mát Lạnh: đút hết kem đang có. Sự kiện hết hạn thì tự bỏ qua.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "steps": [
+  {
+   "do": "gift",
+   "mode": "welfare"
+  }
+ ]
+}

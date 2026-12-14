@@ -1,0 +1,82 @@
+{
+ "id": "tin_chi",
+ "order": 90,
+ "name": "Nhận thưởng Tín Chỉ (nhiệm vụ, hiện tại, cấp)",
+ "description": "Nhận mọi nhiệm vụ đã xong, đổi Tín Chỉ hiện tại lấy Vé Chiêu Mộ khi đủ 250, rồi nhận Thưởng cơ bản ở Cấp tín chỉ. Không chạm gói nạp tiền.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "steps": [
+  {
+   "do": "tap_xy",
+   "at": [
+    41,
+    187
+   ],
+   "require": "home_anchor",
+   "after": 3
+  },
+  {
+   "do": "wait",
+   "image": "tasks_title"
+  },
+  {
+   "do": "tap_all",
+   "image": "tasks_claim",
+   "region": [
+    1050,
+    150,
+    1250,
+    560
+   ],
+   "max": 20
+  },
+  {
+   "do": "wait",
+   "image": "tasks_title"
+  },
+  {
+   "do": "tap_all",
+   "image": "credit_dot",
+   "threshold": 0.75,
+   "region": [
+    320,
+    580,
+    370,
+    615
+   ],
+   "offset": [
+    -110,
+    30
+   ],
+   "max": 5,
+   "after": 3
+  },
+  {
+   "do": "tap_xy",
+   "at": [
+    1040,
+    76
+   ],
+   "require": "tasks_title",
+   "after": 3
+  },
+  {
+   "do": "tap_all",
+   "image": "level_dot",
+   "threshold": 0.75,
+   "region": [
+    700,
+    222,
+    1094,
+    248
+   ],
+   "offset": [
+    -35,
+    30
+   ],
+   "max": 15,
+   "after": 3
+  }
+ ]
+}

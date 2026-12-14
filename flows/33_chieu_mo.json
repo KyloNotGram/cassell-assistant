@@ -1,0 +1,40 @@
+{
+ "spends": false,
+ "verified": false,
+ "default": false,
+ "id": "chieu_mo",
+ "order": 33,
+ "name": "Chiêu Mộ Đồng Hành (2 lượt miễn phí)",
+ "description": "Chiêu Mộ X1 khi nút đang ghi Miễn phí, tối đa 2 lần. Không dùng vé hay Kim Cương.",
+ "steps": [
+  {
+   "do": "tap_xy",
+   "at": [
+    1165,
+    687
+   ],
+   "require": "home_anchor",
+   "after": 4,
+   "expect": "recruit_title"
+  },
+  {
+   "do": "repeat",
+   "times": 2,
+   "while": "free_recruit",
+   "while_threshold": 0.78,
+   "while_timeout": 20,
+   "steps": [
+    {
+     "do": "tap_xy",
+     "at": [
+      755,
+      631
+     ],
+     "require": "free_recruit",
+     "threshold": 0.78,
+     "after": 6
+    }
+   ]
+  }
+ ]
+}

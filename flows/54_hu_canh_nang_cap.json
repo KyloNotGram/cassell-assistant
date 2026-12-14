@@ -1,0 +1,34 @@
+{
+ "id": "hu_canh_nang_cap",
+ "section": "nang_cao",
+ "order": 54,
+ "name": "Hư Cảnh Mê Vực: Nâng cấp Tín Hiệu Tư Duy",
+ "description": "Nâng Pha Lê Trục Quang rồi tới các thuộc tính, tới khi hết nguyên liệu. Không đủ tăng bậc nhanh thì ghép trước từng ô. Cùng bậc thì theo thứ tự Tinh Thần, Lửa, Gió, Đất, Nước. Nguyên liệu đã dùng không lấy lại được.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "repeat": true,
+ "options": [
+  {
+   "key": "thuoc_tinh",
+   "label": "Nâng thuộc tính",
+   "default": "Bậc thấp nhất trước",
+   "values": {
+    "Bậc thấp nhất trước": "thap_nhat",
+    "Chỉ Tinh Thần": "tinh_than",
+    "Chỉ Lửa": "lua",
+    "Chỉ Gió": "gio",
+    "Chỉ Đất": "dat",
+    "Chỉ Nước": "nuoc",
+    "Không, chỉ nâng Pha Lê": ""
+   }
+  }
+ ],
+ "steps": [
+  {
+   "do": "realm",
+   "mode": "upgrade",
+   "element": "${thuoc_tinh}"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "id": "doi_khang_hoi",
+ "section": "theo_gio",
+ "order": 96,
+ "name": "Lối Chơi Hạn Giờ: Đối Kháng Hội",
+ "description": "Thứ 3, 5, 7 từ 10:00 đến 23:00: dùng hết lượt khiêu chiến, mỗi lượt đánh người có lực chiến cao nhất bên địch mà vẫn thấp hơn bạn. Ai cũng mạnh hơn bạn thì đánh người yếu nhất.",
+ "spends": false,
+ "battles": true,
+ "verified": true,
+ "default": false,
+ "opens": "10:00",
+ "closes": "23:00",
+ "closed": [0, 2, 4, 6],
+ "hide_closed": true,
+ "steps": [
+  {"do": "guild_war"}
+ ]
+}

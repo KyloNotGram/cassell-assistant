@@ -1,0 +1,17 @@
+{
+ "id": "het_the_luc",
+ "section": "nang_cao",
+ "order": 51.5,
+ "name": "Dùng hết Thể Lực",
+ "description": "Càn quét ải thường cao nhất tới khi còn dưới 5 Thể Lực. Không dùng rương, không dùng Kim Cương. Chạy sau các nhiệm vụ ngày, trước Hư Cảnh và Thám Hiểm.",
+ "spends": false,
+ "verified": false,
+ "default": false,
+ "repeat": true,
+ "steps": [
+  {
+   "do": "explore",
+   "mode": "stamina"
+  }
+ ]
+}

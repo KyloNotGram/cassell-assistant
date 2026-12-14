@@ -1,0 +1,35 @@
+{
+ "id": "tin_chi_1",
+ "order": 15,
+ "name": "Nhận thưởng sau Trợ Lý",
+ "description": "Nhận thưởng các mục Trợ Lý vừa làm, để nhiệm vụ còn lại hiện lên đầu danh sách.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "steps": [
+  {
+   "do": "tap_xy",
+   "at": [
+    41,
+    187
+   ],
+   "require": "home_anchor",
+   "after": 3
+  },
+  {
+   "do": "wait",
+   "image": "tasks_title"
+  },
+  {
+   "do": "tap_all",
+   "image": "tasks_claim",
+   "region": [
+    1050,
+    150,
+    1250,
+    560
+   ],
+   "max": 20
+  }
+ ]
+}

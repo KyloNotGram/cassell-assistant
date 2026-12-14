@@ -1,0 +1,35 @@
+{
+ "id": "tranh_ba",
+ "section": "pvp",
+ "order": 45,
+ "name": "Tranh Bá Đỉnh Cao: like",
+ "description": "Trong GĐ Đình Chiến thì like những người bạn chọn, tối đa 3 lượt mỗi ngày. Giai đoạn khác thì bỏ qua.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "options": [
+  {
+   "key": "ai",
+   "label": "Like",
+   "choices": [
+    "Trên",
+    "Giữa",
+    "Trái",
+    "Phải"
+   ],
+   "max": 3,
+   "default": [
+    "Trên",
+    "Giữa",
+    "Trái"
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "do": "pvp",
+   "mode": "like",
+   "who": "${ai}"
+  }
+ ]
+}

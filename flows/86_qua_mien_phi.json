@@ -1,0 +1,16 @@
+{
+ "id": "qua_mien_phi",
+ "section": "nhan_thuong",
+ "order": 86,
+ "name": "Nạp: 3 quà miễn phí mỗi ngày",
+ "description": "Chỉ bấm ô ghi Quà Miễn Phí ở Quà Siêu Hời, Quà Tự Chọn và Ưu Đãi. Mọi chỗ khác trong màn Nạp đều bị khóa; hộp thanh toán hiện ra thì tự hủy.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "steps": [
+  {
+   "do": "gift",
+   "mode": "free"
+  }
+ ]
+}

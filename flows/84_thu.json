@@ -1,0 +1,17 @@
+{
+ "id": "thu",
+ "section": "nhan_thuong",
+ "order": 84,
+ "name": "Thư: nhận quà",
+ "description": "Bấm Nhận Ngay để lấy hết quà trong thư. Không xóa thư nào.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "repeat": true,
+ "steps": [
+  {
+   "do": "gift",
+   "mode": "mail"
+  }
+ ]
+}

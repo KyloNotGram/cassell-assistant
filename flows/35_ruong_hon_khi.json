@@ -1,0 +1,21 @@
+{
+ "id": "ruong_hon_khi",
+ "order": 35,
+ "name": "Mở 50 Rương Chi Viện Hồn Khí",
+ "description": "Bấm Mở 50 lần một lượt. Chỉ bấm khi nút đang ghi đúng 50.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "steps": [
+  {
+   "do": "goto_task",
+   "image": "task_chest",
+   "after": 5
+  },
+  {
+   "do": "tap",
+   "image": "chest_open50",
+   "after": 5
+  }
+ ]
+}

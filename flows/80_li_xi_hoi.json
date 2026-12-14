@@ -1,0 +1,100 @@
+{
+ "id": "li_xi_hoi",
+ "section": "nhan_thuong",
+ "repeat": true,
+ "order": 80,
+ "name": "Lì Xì Hội: phát và nhận",
+ "description": "Phát hết lì xì của bạn (game không trừ Kim Cương), nhận phần của mình (không tính vào giới hạn), rồi nhận của người khác tới khi hết lượt trong ngày. Bật mục này thì giữa các mục khác, thấy lì xì nổi ở sảnh ứng dụng cũng nhận luôn.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "steps": [
+  {
+   "do": "tap_xy",
+   "at": [
+    962,
+    680
+   ],
+   "require": "home_anchor",
+   "after": 4
+  },
+  {
+   "do": "tap",
+   "image": "guild_lixi",
+   "expect": "lixi_title"
+  },
+  {
+   "do": "wait",
+   "image": "lixi_title"
+  },
+  {
+   "do": "repeat",
+   "times": 15,
+   "while": "lixi_send",
+   "while_region": [
+    370,
+    120,
+    495,
+    555
+   ],
+   "while_timeout": 5,
+   "steps": [
+    {
+     "do": "tap",
+     "image": "lixi_send",
+     "region": [
+      370,
+      120,
+      495,
+      555
+     ],
+     "after": 2
+    },
+    {
+     "do": "tap",
+     "image": "lixi_send_big",
+     "popups": false,
+     "after": 3
+    }
+   ]
+  },
+  {
+   "do": "scan_tap",
+   "image": "lixi_own",
+   "require": "lixi_title",
+   "region": [
+    370,
+    120,
+    495,
+    555
+   ],
+   "from": [
+    250,
+    500
+   ],
+   "to": [
+    250,
+    220
+   ]
+  },
+  {
+   "do": "tap_all",
+   "image": "lixi_claim",
+   "region": [
+    490,
+    270,
+    1125,
+    330
+   ],
+   "max": 12,
+   "until": "lixi_zero",
+   "until_threshold": 0.95,
+   "until_region": [
+    740,
+    545,
+    900,
+    595
+   ]
+  }
+ ]
+}

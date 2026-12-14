@@ -1,0 +1,30 @@
+{
+ "id": "ngay_tu_do",
+ "section": "theo_gio",
+ "order": 96,
+ "name": "Lối Chơi Hạn Giờ: Ngày Tự Do",
+ "description": "19:55 chủ nhật tự đi tới điểm tập kết Hội, chưa có điểm thì vào quảng trường đã chọn, đứng ở cờ nhận cống hiến tới khi đủ điểm đã chọn hoặc hết giờ lúc 20:20. Tắt ưu tiên tập kết thì chỉ ở quảng trường đã chọn. Chỉ cần để ứng dụng mở.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "opens": "19:55",
+ "closes": "20:20",
+ "closed": [0, 1, 2, 3, 4, 5],
+ "hide_closed": true,
+ "auto": true,
+ "options": [
+  {"key": "tap_ket", "label": "Ưu tiên theo tập kết Hội", "default": "Có",
+   "values": {"Có": 1, "Không": 0}},
+  {"key": "dao", "label": "Quảng trường khi không có tập kết", "default": "Bắc",
+   "values": {"Bắc": "Bắc", "Tây": "Tây", "Đông": "Đông", "Trung Tâm": "Trung Tâm"}},
+  {"key": "co", "label": "Đứng ở cờ", "default": "Cờ Chủ",
+   "values": {"Cờ Chủ": "Cờ Chủ", "Cờ Trái": "Cờ Trái", "Cờ Phải": "Cờ Phải"}},
+  {"key": "danh_nguoi", "label": "Khiêu chiến người yếu nhất", "default": "Có",
+   "values": {"Có": 1, "Không": 0}},
+  {"key": "diem", "label": "Đủ điểm thì rời", "default": "600 điểm",
+   "values": {"600 điểm": 600, "400 điểm": 400, "Ở tới hết giờ": 0}}
+ ],
+ "steps": [
+  {"do": "plaza", "place": "${dao}", "flag": "${co}", "rally": "${tap_ket}", "fight": "${danh_nguoi}", "goal": "${diem}", "close": "20:20"}
+ ]
+}

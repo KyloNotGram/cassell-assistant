@@ -1,0 +1,41 @@
+{
+ "id": "gia_cong",
+ "section": "nang_cao",
+ "order": 50,
+ "name": "Xưởng Gia Công: nhận hàng và đặt đơn mới",
+ "description": "Nhận hàng đã xong rồi đặt đơn vào ô trống, đơn cam trước. Bật Tự động làm mới thì tốn 50 Kim Cương mỗi lần, làm mới tới khi đủ đơn cam hoặc hết mức đã chọn trong ngày.",
+ "spends": false,
+ "spends_if": "lam_moi",
+ "verified": true,
+ "default": false,
+ "repeat": true,
+ "options": [
+  {
+   "key": "dat",
+   "label": "Cách đặt",
+   "default": "Chỉ đặt cam",
+   "values": {
+    "Chỉ đặt cam": false,
+    "Lấp đầy mọi ô": true
+   }
+  },
+  {
+   "key": "lam_moi",
+   "label": "Tự động làm mới",
+   "default": "Tắt",
+   "values": {
+    "Tắt": 0,
+    "Tối đa 250 💎": 250,
+    "Tối đa 500 💎": 500,
+    "Tối đa 1000 💎": 1000
+   }
+  }
+ ],
+ "steps": [
+  {
+   "do": "workshop",
+   "fill": "${dat}",
+   "cap": "${lam_moi}"
+  }
+ ]
+}

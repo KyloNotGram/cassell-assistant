@@ -1,0 +1,64 @@
+{
+ "id": "kiem_vuc",
+ "section": "theo_gio",
+ "order": 95,
+ "name": "Lối Chơi Hạn Giờ: Thí Luyện Kiếm Vực",
+ "description": "20:00 thứ 4 và thứ 7 tự vào kiếm đã chọn, theo điểm tập kết Hội và tự động đánh boss tới 20:15. Không cần bật lịch chạy hằng ngày, chỉ cần để ứng dụng mở.",
+ "spends": false,
+ "verified": true,
+ "default": false,
+ "opens": "20:00",
+ "closes": "20:15",
+ "closed": [
+  0,
+  1,
+  3,
+  4,
+  6
+ ],
+ "hide_closed": true,
+ "auto": true,
+ "options": [
+  {
+   "key": "kiem",
+   "label": "Kiếm đầu tiên",
+   "default": "Tham Lam",
+   "values": {
+    "Tham Lam": "Tham Lam",
+    "Dục Vọng": "Dục Vọng",
+    "Tham Ăn": "Tham Ăn",
+    "Phẫn Nộ": "Phẫn Nộ",
+    "Đố Kỵ": "Đố Kỵ",
+    "Kiêu Ngạo": "Kiêu Ngạo",
+    "Lười Biếng": "Lười Biếng"
+   }
+  },
+  {
+   "key": "tap_ket",
+   "label": "Theo tập kết Hội",
+   "default": "Có",
+   "values": {
+    "Có": 1,
+    "Không": 0
+   }
+  },
+  {
+   "key": "danh_nguoi",
+   "label": "Khiêu chiến người trên cùng",
+   "default": "Có",
+   "values": {
+    "Có": 1,
+    "Không": 0
+   }
+  }
+ ],
+ "steps": [
+  {
+   "do": "sword",
+   "sword": "${kiem}",
+   "close": "20:15",
+   "rally": "${tap_ket}",
+   "fight": "${danh_nguoi}"
+  }
+ ]
+}

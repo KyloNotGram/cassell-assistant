@@ -1,0 +1,42 @@
+{
+ "id": "giai_dau",
+ "order": 42,
+ "name": "Giải Đấu: đánh 1 đối thủ ngẫu nhiên",
+ "description": "Mở từ 10:00. Chọn ngẫu nhiên một đối thủ, bỏ qua trận. Hôm nay đánh rồi thì không đánh thêm. Xong thì tự nhận lại thưởng Tín Chỉ.",
+ "spends": false,
+ "verified": false,
+ "default": false,
+ "steps": [
+  {
+   "do": "goto_task",
+   "image": "task_tournament",
+   "after": 5,
+   "fixed": true
+  },
+  {
+   "do": "tap_random",
+   "image": "tournament_fight",
+   "threshold": 0.8,
+   "region": [
+    0,
+    60,
+    1200,
+    420
+   ],
+   "after": 3
+  },
+  {
+   "do": "tap",
+   "image": "tournament_start",
+   "popups": false,
+   "after": 5
+  },
+  {
+   "do": "skip_battle",
+   "image": "popup_blank_reward",
+   "timeout": 150
+  }
+ ],
+ "opens": "10:00",
+ "then": "tin_chi"
+}
