@@ -6,7 +6,7 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from . import DATA, FLOWS, SCREEN_W
+from . import DATA, FLOWS, SCREEN_W, power
 from .device import DeviceError
 from .vision import DEFAULT_THRESHOLD, Templates, write_image, free_commit_mb
 
@@ -275,6 +275,8 @@ class Bot:
         self._tapped = False
         self.progress = {}  # số lượt đã xong của quy trình đang chạy
         self.auto_lixi = False  # tự nhận lì xì nổi ở sảnh giữa các mục
+        self.close_manager = False  # mở được máy ảo thì đóng cửa sổ quản lý MuMuPlayer
+        self.launched = None  # pid của máy ảo do lượt này mở
         self.on_report = None  # hàm(số trận xong, tổng số trận)
         self.fence = None   # các vùng được phép chạm khi ở màn bán gói; None là không giới hạn
 
@@ -502,15 +504,23 @@ class Bot:
 
     def ensure_ready(self):
         info = self.dev.mumu_info()
-        if not info.get("is_process_started"):
+        opened = not info.get("is_process_started")
+        if opened:
             self.log("Mở MuMu...")
             self.dev.launch_mumu()
         end = time.monotonic() + 240
-        while not self.dev.mumu_info().get("is_android_started"):
+        while True:
+            info = self.dev.mumu_info()
+            if opened:  # ghi ngay: bị dừng giữa lúc khởi động thì vẫn biết máy ảo này do ứng dụng mở
+                self.launched = info.get("pid") or self.launched
+            if info.get("is_android_started"):
+                break
             if time.monotonic() > end:
                 raise DeviceError("MuMu không khởi động xong sau 4 phút.")
             self.sleep(4)
         self.log(f"Đã kết nối {self.dev.connect()}")
+        if opened and self.close_manager and power.close_manager():
+            self.log("Đã đóng cửa sổ quản lý MuMuPlayer.")
         if not self.dev.game_running():
             self.log("Mở game...")
             self.dev.launch_game()

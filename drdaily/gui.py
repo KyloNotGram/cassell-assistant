@@ -15,7 +15,7 @@ from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
 
-from . import DATA, FROZEN, VERSION, autostart, battles, config, history, hoi_dap, plan, player, schedule, theme as T, tray, update, wallet
+from . import DATA, FROZEN, VERSION, autostart, battles, config, history, hoi_dap, plan, player, power, schedule, theme as T, tray, update, wallet
 from .bot import (HOME, SEASON_FROM, WAITING, Bot, State, Stopped, game_day, in_season_final, is_hidden, is_live, is_open, load_flows,
                   option_value, run_flows)
 from .control import Control
@@ -28,6 +28,7 @@ NAME = "Cassell Assistant"
 # Các mục gợi ý khi ghi mẫu: daily mà Trợ Lý Học Viện không làm hộ.
 RECORD_LABELS = ["Giải Đấu", "Mở Rương Chi Viện Hồn Khí", "Ủy Thác Học Viện", "Lì Xì Hội", "Thư", "Phúc Lợi", "Mục khác"]
 WRAP = 780  # độ rộng xuống dòng của các đoạn mô tả
+COUNTDOWN = 60  # số giây báo trước khi tắt máy
 
 
 def plain(text):
@@ -86,6 +87,8 @@ class App(DarkTitle, ctk.CTk):
         self.waiting = set()       # mục chưa tới giờ mở
         self.touched = False
         self.popup = None
+        self.launched = None    # (số máy ảo, pid) của máy ảo do ứng dụng mở, chưa tắt
+        self.power_popup, self.power_left = None, 0  # popup đếm ngược tắt máy
         self.tray = None        # biểu tượng ở khay hệ thống, có khi chạy thật (start_tray)
         self.told = False       # đã báo là còn chạy nền, mỗi lần mở chỉ báo một lần
         self.recent = deque(maxlen=20)  # vài dòng nhật ký cuối
@@ -553,6 +556,16 @@ class App(DarkTitle, ctk.CTk):
         row.pack(fill="x", padx=14, pady=(0, 12))
         label(row, "Số máy ảo MuMu").pack(side="left")
         self.inst_entry = self._entry(row, self.cfg["instance"])
+        self.after_run = {}
+        for key, text in (("close_manager", "Mở được Android device thì đóng cửa sổ quản lý MuMuPlayer"),
+                          ("close_device", "Xong việc thì tắt Android device, nếu nó do Cassell Assistant mở"),
+                          ("shutdown_pc", "Xong việc mà không còn cửa sổ nào khác thì tắt máy tính")):
+            switch = self.after_run[key] = ctk.CTkSwitch(card, text=text, command=self._save_settings)
+            switch.pack(anchor="w", padx=14, pady=(0, 10))
+            if self.cfg[key]:
+                switch.select()
+        self._note(card, "Chỉ tính khi lượt chạy đi hết danh sách, bị dừng giữa chừng thì không. Trước khi tắt máy có popup "
+                         f"đếm ngược {COUNTDOWN} giây để hủy. Cửa sổ đang thu nhỏ vẫn tính là đang mở.")
 
         self._build_configs(tab)
 
@@ -580,7 +593,7 @@ class App(DarkTitle, ctk.CTk):
         self.config_info = label(card, size=12, anchor="w", justify="left", wraplength=WRAP)
         self.config_info.pack(fill="x", padx=14, pady=(6, 0))
         self._note(card, "Gồm các mục đang bật, tùy chọn từng mục, lịch hẹn, tốc độ, giao diện, riêng tư và nút cho phép tốn Kim Cương. "
-                         "Không gồm số máy ảo, avatar, tên hay nhật ký.")
+                         "Không gồm số máy ảo, các nút đóng và tắt trong mục Máy ảo, avatar, tên hay nhật ký.")
         self._config_list()
 
     def _config_list(self, pick=None):
@@ -1025,6 +1038,8 @@ class App(DarkTitle, ctk.CTk):
         self.cfg["allow_spend"] = bool(self.spend.get())
         self.cfg["background"] = bool(self.background.get())
         self.cfg["auto_update"] = bool(self.auto_update.get())
+        for key, switch in self.after_run.items():
+            self.cfg[key] = bool(switch.get())
         self.cfg["speed"] = self.speed.get() or self.cfg["speed"]
         self.cfg["theme"] = self.theme.get() or self.cfg["theme"]
         config.save(self.cfg)
@@ -1067,6 +1082,7 @@ class App(DarkTitle, ctk.CTk):
             return
         ids = self.last_ids if resume else set(ids)
         self._close_popup()
+        self._cancel_shutdown()
         if not resume:
             self.session_done, self.half, self.last_anyway = set(), {}, anyway
             if anyway:  # bấm đích danh thì vẫn chạy dù trước đó đã bảo bỏ qua
@@ -1128,6 +1144,7 @@ class App(DarkTitle, ctk.CTk):
             bot.progress = half
             bot.auto_lixi = any(f["id"] == "li_xi_hoi" and config.is_enabled(cfg, f) for f in load_flows())
             bot.on_report = lambda done, total: self.events.put(("report", done, total))
+            bot.close_manager = cfg["close_manager"]
             meter = wallet.Meter(bot)
             bot.ensure_ready()
             watch = TouchWatch(bot.dev, self._on_touch)
@@ -1143,7 +1160,84 @@ class App(DarkTitle, ctk.CTk):
         finally:
             if watch:
                 watch.close()
+            if bot and bot.launched:
+                self.launched = (cfg["instance"], bot.launched)
+            if finished and cfg["close_device"]:
+                self._close_device(bot.dev)
             self.events.put(("idle", finished, dict(bot.progress) if bot else {}))
+
+    def _close_device(self, dev):
+        """Chạy ở luồng làm việc, khi còn "bận": lượt mới không chen được vào lúc máy ảo đang tắt."""
+        try:
+            # So cả pid: người dùng đã tắt rồi tự mở lại thì đó là máy ảo của họ, không được tắt.
+            if self.launched != (dev.instance, dev.mumu_info().get("pid")):
+                return
+            self.log("Tắt Android device do ứng dụng mở...")
+            dev.shutdown_mumu()
+            end = time.monotonic() + 30
+            while dev.mumu_info().get("is_process_started") and time.monotonic() < end:
+                time.sleep(1)
+            self.launched = None
+        except Exception as e:
+            self.log(f"✖ Không tắt được Android device: {e}")
+
+    # ---- tắt máy ------------------------------------------------------------
+    def _other_windows(self):
+        ours = [self.launched[1]] if self.launched else []  # máy ảo do ứng dụng mở không giữ máy tính lại
+        return power.others(ours)
+
+    def _plan_shutdown(self):
+        """Vừa xong một lượt: đủ điều kiện thì đếm ngược tắt máy."""
+        now = datetime.now()
+        coming = schedule.next_run(self.cfg, now)
+        if self.due or self.recorder or self.waiting and schedule.any_on(self.cfg):
+            self.log("Chưa tắt máy: còn việc đang đợi.")
+        elif coming and coming[0] - now < timedelta(minutes=15):
+            self.log(f"Chưa tắt máy: sắp tới lịch chạy lúc {coming[0]:%H:%M}.")
+        elif busy := self._other_windows():
+            self.log(f"Không tắt máy vì còn cửa sổ đang mở: {', '.join(busy)}.")
+        else:
+            self._show_shutdown(coming)
+
+    def _show_shutdown(self, coming):
+        self._cancel_shutdown()
+        self.power_popup = w = Popup(self)
+        w.title(NAME)
+        self.after(300, lambda: w.winfo_exists() and w.iconbitmap(str(T.app_icon())))
+        w.geometry(f"440x190+{self.winfo_screenwidth() // 2 - 220}+{self.winfo_screenheight() // 2 - 95}")
+        w.resizable(False, False)
+        w.attributes("-topmost", True)
+        ctk.CTkLabel(w, text="Sắp tắt máy", font=(T.HEAD, 18, "bold")).pack(pady=(18, 4))
+        self.power_text = ctk.CTkLabel(w, text="")
+        self.power_text.pack()
+        ctk.CTkLabel(w, text=f"Lịch kế tiếp lúc {coming[0]:%H:%M} sẽ không chạy nếu máy đang tắt." if coming else "").pack()
+        ctk.CTkButton(w, text="Hủy tắt máy", width=140, fg_color=T.ACCENT, hover_color=T.ACCENT_HOVER, text_color=T.ON,
+                      command=lambda: (self._cancel_shutdown(), self.log("Đã hủy tắt máy."))).pack(pady=10)
+        w.protocol("WM_DELETE_WINDOW", lambda: (self._cancel_shutdown(), self.log("Đã hủy tắt máy.")))
+        self.power_left = COUNTDOWN + 1
+        self._count_down(w)
+
+    def _count_down(self, popup):
+        if popup is not self.power_popup:  # đã hủy
+            return
+        self.power_left -= 1
+        if self.power_left > 0:
+            self.power_text.configure(text=f"Đã xong việc. Máy tính sẽ tắt sau {self.power_left} giây.")
+            self.after(1000, lambda: self._count_down(popup))
+            return
+        self._cancel_shutdown()
+        if busy := self._other_windows():  # mở thêm trong lúc đếm ngược
+            self.log(f"Không tắt máy vì còn cửa sổ đang mở: {', '.join(busy)}.")
+            return
+        try:
+            power.shutdown()
+        except Exception as e:
+            self.log(f"✖ Không tắt được máy: {e}")
+
+    def _cancel_shutdown(self):
+        if self.power_popup:
+            self.power_popup.destroy()
+            self.power_popup = None
 
     def _on_touch(self):
         """Gọi từ luồng theo dõi: dừng ngay, rồi nhờ luồng giao diện hiện thông báo."""
@@ -1349,6 +1443,8 @@ class App(DarkTitle, ctk.CTk):
             history.save_run(self.run_info)
             self._show_costs()
             self.refresh()
+            if finished and not self.paused and self.cfg["shutdown_pc"]:
+                self._plan_shutdown()
         elif kind == "tray":
             # Hẹn sang lượt sau: thoát ngay tại đây thì vòng _pump còn chạy trên cửa sổ đã hủy.
             self.after_idle(self._quit if args[0] == "quit" else self._show_window)
@@ -1471,7 +1567,7 @@ class App(DarkTitle, ctk.CTk):
     def _can_restart(self, now):
         """Đang ẩn, rảnh, và không có gì chỉ nhớ trong bộ nhớ: lượt tạm dừng, mục đợi giờ mở, lịch sắp tới."""
         coming = schedule.next_run(self.cfg, now)
-        return (self.state() == "withdrawn" and not (self.busy or self.recorder or self.resting or self.paused or self.due
+        return (self.state() == "withdrawn" and not (self.busy or self.recorder or self.resting or self.paused or self.due or self.power_popup
                                                       or self.waiting or self.catch_up.late)
                 and not schedule.due(self.cfg, now) and not (coming and coming[0] - now < timedelta(minutes=3)))
 

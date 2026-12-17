@@ -92,6 +92,9 @@ class Device:
     def launch_mumu(self):
         _run([str(self.manager), "control", "-v", self.instance, "launch"], timeout=60)
 
+    def shutdown_mumu(self):
+        _run([str(self.manager), "control", "-v", self.instance, "shutdown"], timeout=60)
+
     # ---- ADB --------------------------------------------------------------
     def connect(self):
         info = self.mumu_info()

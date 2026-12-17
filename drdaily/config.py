@@ -34,6 +34,9 @@ DEFAULTS = {
     "auto_update": False,     # tự tải và cài bản mới
     "hide_player": False,     # không hiện avatar, tên, lực chiến của người chơi
     "hide_ip": False,         # che địa chỉ máy ảo trong nhật ký
+    "close_manager": False,   # mở được máy ảo thì đóng cửa sổ quản lý MuMuPlayer
+    "close_device": False,    # xong việc thì tắt máy ảo do ứng dụng mở
+    "shutdown_pc": False,     # xong việc mà không còn cửa sổ nào khác thì tắt máy tính
     "theme": "Tự động",       # một trong THEMES
     "enabled": {},            # {id quy trình: bật/tắt}
     "options": {},            # {id quy trình: {khóa tùy chọn: nhãn đã chọn}}
@@ -84,7 +87,7 @@ def is_enabled(cfg, flow):
 # ---- cấu hình đã lưu theo tên, xuất và nhập -----------------------------------
 MARK = "cassell_assistant"      # đánh dấu tệp do ứng dụng này xuất
 # Thuộc về máy này, không đi theo cấu hình. Trùng số máy ảo thì hai bản bấm chồng lên nhau.
-OWN = ("instance", "background", "auto_update")
+OWN = ("instance", "background", "auto_update", "close_manager", "close_device", "shutdown_pc")
 BACKUP = "Trước lần đổi gần nhất"
 
 

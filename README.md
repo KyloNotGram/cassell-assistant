@@ -44,6 +44,7 @@ Chạm vào game khi đang chạy thì ứng dụng tự tạm dừng.
 ## Tự chạy theo lịch
 
 - **Lịch Hẹn:** lịch hằng ngày chạy hai giờ mỗi ngày; Thám Hiểm có lịch riêng theo thứ. **Lỡ giờ hẹn** sẽ chạy bù khi máy bật lại, sau số phút bạn chọn, trong cùng ngày game (ngày mới lúc 05:00).
+- **Cài Đặt, Máy ảo** (mặc định tắt): đóng cửa sổ quản lý MuMuPlayer sau khi mở được Android device; xong việc thì tắt Android device do ứng dụng mở; xong việc mà không còn cửa sổ nào khác thì tắt máy tính (đếm ngược 60 giây, hủy được).
 - **Cài Đặt, Chạy nền:** bấm X thì ẩn xuống khay hệ thống, và khởi động cùng Windows. Bấm chuột phải vào biểu tượng cạnh đồng hồ, chọn **Thoát hẳn** để tắt.
 
 Máy phải bật, đã đăng nhập Windows và không ngủ thì lịch mới chạy.

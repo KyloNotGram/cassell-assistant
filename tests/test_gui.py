@@ -341,3 +341,44 @@ def test_day_off_hides_the_event_from_the_run_list(app, monkeypatch, off):
     assert ("kiem_vuc" in app.pages["tong_quan"].shape) != off
     app.show("theo_gio")
     assert "kiem_vuc" in app.cards  # thẻ cài đặt vẫn còn
+
+
+class FakeDevice:
+    instance = "0"
+
+    def __init__(self, pid):
+        self.pid, self.down = pid, False
+
+    def mumu_info(self):
+        return {"pid": self.pid, "is_process_started": not self.down}
+
+    def shutdown_mumu(self):
+        self.down = True
+
+
+def test_only_the_device_we_opened_is_closed(app):
+    for launched, pid, closed in ((None, 5, False), (("0", 5), 6, False), (("0", 5), 5, True)):
+        app.launched, dev = launched, FakeDevice(pid)
+        app._close_device(dev)
+        assert dev.down == closed
+
+
+def test_shutdown_waits_for_other_windows_and_can_be_cancelled(app, monkeypatch):
+    calls, open_windows = [], ["chrome.exe"]
+    monkeypatch.setattr(gui.power, "others", lambda ignore=(): list(open_windows))
+    monkeypatch.setattr(gui.power, "shutdown", lambda: calls.append(1))
+    app._plan_shutdown()
+    assert not app.power_popup
+    open_windows.clear()
+    app._plan_shutdown()
+    popup = app.power_popup
+    app._cancel_shutdown()
+    app._count_down(popup)
+    assert not calls
+    for reopened, expected in ((["notepad.exe"], []), ([], [1])):
+        open_windows.clear()
+        app._plan_shutdown()
+        open_windows.extend(reopened)
+        app.power_left = 1
+        app._count_down(app.power_popup)
+        assert calls == expected and not app.power_popup
