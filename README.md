@@ -39,7 +39,7 @@ Chạm vào game khi đang chạy thì ứng dụng tự tạm dừng.
 | **Sự Kiện** | Roll Đá Triết Gia miễn phí |
 | **PvP** | Sóng Gió Học Viện, Tranh Bá Đỉnh Cao, Đối Kháng Vô Song |
 | **Thám Hiểm** | Cao Tốc Tuần Hoàn, cốt truyện ải khó, vượt ải Hư Cảnh |
-| **Lối Chơi Hạn Giờ** | Thí Luyện Kiếm Vực, Đối Kháng Hội, Ủy Thác Đấu Trường Bàn Tròn, Ngày Tự Do, Ai Là Gián Điệp |
+| **Lối Chơi Hạn Giờ** | Thí Luyện Kiếm Vực, Đối Kháng Hội, Ủy Thác Đấu Trường Bàn Tròn, Ngày Tự Do, Ai Là Gián Điệp, Lớp Học Tư Bản |
 
 ## Tự chạy theo lịch
 
@@ -61,6 +61,16 @@ Máy phải bật, đã đăng nhập Windows và không ngủ thì lịch mới
 - Khi bật, ứng dụng tìm bản mới sau khi mở và mỗi 6 giờ, tự tải, đối chiếu mã SHA-256 và chạy thử. Bản mới được cài khi ứng dụng đang ẩn và rảnh, hoặc lúc bạn thoát; không bao giờ cài giữa lượt chạy.
 - Cài tay: thoát hẳn ứng dụng, tải exe mới ở Releases và chép đè lên tệp cũ.
 - Cài đặt trong thư mục `data` luôn được giữ nguyên.
+
+## Chạy từ mã nguồn
+
+Mã nguồn công khai trong kho này. Cần Windows và Python 3.13 (hoặc 3.x gần nhất).
+
+```
+run.bat
+```
+
+Lần đầu `run.bat` tự tạo môi trường `.venv` và cài thư viện trong `requirements.txt`. Muốn đóng gói exe thì chạy `xuat_exe.bat`. Ghi chú cho người phát triển nằm trong `PHAT_TRIEN.md`.
 
 ## Dữ liệu
 
