@@ -80,6 +80,8 @@ class Album:
 def enter(bot):
     bot._step({"do": "tap_xy", "at": [1225, 520], "require": HOME, "after": 3, "fixed": True, "expect": "gd_card"})
     bot._step({"do": "tap", "image": "gd_card", "after": 3, "fixed": True, "expect": "gd_spy"})
+    if bot.see(bot.shot(), "gd_soon"):  # thẻ còn ghi "Sắp ra mắt, mở sau N ngày": game chưa mở trò này
+        raise FlowError("Ai Là Gián Điệp chưa ra mắt trong game (thẻ ghi Sắp ra mắt), chờ đến khi thẻ hiện Đang mở")
     bot._step({"do": "tap", "image": "gd_spy", "after": 3, "fixed": True, "expect": "gd_start"})
 
 
