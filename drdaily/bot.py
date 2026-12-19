@@ -71,7 +71,7 @@ def game_day(now=None):
     return (now.astimezone(VN) - timedelta(hours=RESET_HOUR)).date().isoformat()
 
 
-STEP_KINDS = {"odin_ready", "plaza", "realm", "spy", "skip_battle", "explore", "guild_war", "round_table", "sword", "workshop", "buy", "pvp", "gift", "scan_tap", "repeat", "note", "goto_task", "tap_random", "tap", "tap_xy", "tap_all", "wait", "swipe", "sleep", "home", "wait_home"}
+STEP_KINDS = {"odin_ready", "plaza", "realm", "spy", "classroom", "skip_battle", "explore", "guild_war", "round_table", "sword", "workshop", "buy", "pvp", "gift", "scan_tap", "repeat", "note", "goto_task", "tap_random", "tap", "tap_xy", "tap_all", "wait", "swipe", "sleep", "home", "wait_home"}
 
 
 def option_value(opt, label):
@@ -456,6 +456,14 @@ class Bot:
                     self.log(f"  Xong trận Ai Là Gián Điệp thứ {gian_diep.add_match()} của tuần này")
                     end = time.monotonic() + timeout
                     continue
+            # Ứng dụng bị tắt giữa lớp Lớp Học Tư Bản: chờ hết lớp rồi thoát.
+            if "lh_day" in self.tpl.names():
+                from . import lop_hoc
+                if lop_hoc.in_match(self, screen):
+                    lop_hoc.sit_out(self)
+                    self.log("  Xong một lớp Lớp Học Tư Bản")
+                    end = time.monotonic() + timeout
+                    continue
             # Mục trước bị ngắt giữa trận: không có nút về sảnh, phải bỏ qua trận trước.
             fight = self.see(screen, "battle_skip", SKIP_AT) if "battle_skip" in self.tpl.names() else None
             if fight:
@@ -483,6 +491,11 @@ class Bot:
                     self.tap(*(queueing.center if queueing else (32, 33)))
                     self.sleep(3)
                     continue
+            # Màn mở lớp của Lớp Học Tư Bản chỉ có nút lùi.
+            if not button and "lh_open" in self.tpl.names() and self.see(screen, "lh_open"):
+                self.tap(32, 33)
+                self.sleep(3)
+                continue
             # Danh sách Không Gian Ma Trận cũng chỉ có nút lùi.
             if not button and "mt_quick" in self.tpl.names() and self.see(screen, "mt_quick"):
                 self.tap(32, 33)
@@ -636,6 +649,10 @@ class Bot:
             return
         elif kind == "spy":
             from .gian_diep import run
+            run(self, s)
+            return
+        elif kind == "classroom":
+            from .lop_hoc import run
             run(self, s)
             return
         elif kind == "guild_war":

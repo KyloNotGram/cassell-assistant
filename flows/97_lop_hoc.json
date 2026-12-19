@@ -1,0 +1,17 @@
+{
+ "id": "lop_hoc",
+ "section": "theo_gio",
+ "order": 97,
+ "name": "Lối Chơi Hạn Giờ: Lớp Học Tư Bản",
+ "description": "Thứ 7 và chủ nhật từ 10:00 đến 22:59: vào Lớp Học Tư Bản của Tô Ân Hi một lần rồi treo máy khoảng 15 phút tới khi hết giờ, sau đó nhận thưởng nhiệm vụ tham gia (200 Xu Giải Trí). Không mua bán, nên không lấy các mốc tiền mặt.",
+ "spends": false,
+ "verified": false,
+ "default": false,
+ "repeat": true,
+ "opens": "10:00",
+ "closed": [0, 1, 2, 3, 4],
+ "hide_closed": true,
+ "steps": [
+  {"do": "classroom"}
+ ]
+}

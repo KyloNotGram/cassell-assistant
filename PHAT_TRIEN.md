@@ -91,6 +91,7 @@ Liên kết, Discord và các câu hỏi thường gặp nằm trong `drdaily/ho
 - Đấu Trường Bàn Tròn: thứ 2, 4, 6, 7 từ 05:00 đến 21:00, chạy cùng **Chạy tất cả**. Chỉ tick Ủy Thác cho mọi đội, không tự bố trí hay đánh; ô đã tick thì không chạm. Code ở `drdaily/ban_tron.py`.
 
 - Ai Là Gián Điệp (Game Giải Trí): thứ 7 và chủ nhật, mặc định tắt. Tự ghép trận, treo máy, đủ số trận trong tuần (mặc định 3) thì nhận thưởng nhiệm vụ tuần. Chờ quá số phút đã đặt mà không có người thì hủy ghép và báo lỗi để lần chạy sau thử lại. Hết trận thì bấm "Thoát game" ở bảng phe thắng; nếu ứng dụng bị tắt giữa trận, lần chạy sau chờ hết trận đó rồi tính luôn. **Bấm "Thoát game" và nút nhận thưởng chưa chạy thật lần nào**; ảnh các màn trong trận tự lưu vào `data/gian_diep`. Code ở `drdaily/gian_diep.py`.
+- Lớp Học Tư Bản của Tô Ân Hi (Game Giải Trí, thứ 7 và chủ nhật, mặc định tắt): chỉ vào lớp một lần rồi treo máy tới khi hết giờ (30 ngày game, khoảng 15 phút, vốn 10.000 để nguyên, không mua bán), bấm "Thoát" ở Bảng thành tích rồi nhận nhiệm vụ "1 lần tham gia" (200 Xu Giải Trí). Biết đã tham gia chưa nhờ bảng nhiệm vụ: nhận xong thì dòng tham gia mất, dòng đầu là "Tiền mặt kiếm được..."; đã tham gia thì không chơi lại. Các mốc tiền mặt (100.000 trở lên) cần buôn bán thật nên bỏ qua. Đã chạy thật: vào lớp, treo máy, màn Bảng thành tích, nhận thưởng, nhánh "đã tham gia". **Chưa chạy thật qua bước bấm "Thoát" bằng ứng dụng** (khi thử tay, game bị tắt ngay sau bảng thành tích). Code ở `drdaily/lop_hoc.py`.
 
 ## Phúc Lợi
 
