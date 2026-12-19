@@ -337,7 +337,7 @@ class Bot:
         step = step or {}
         if isinstance(name, list):  # một trong các ảnh
             return next((m for m in (self.see(screen, n, step) for n in name) if m), None)
-        return self.tpl.find(screen, name, step.get("threshold", DEFAULT_THRESHOLD), step.get("region"))
+        return self.tpl.find(screen, name, step.get("threshold", DEFAULT_THRESHOLD), step.get("region"), step.get("any_color", False))
 
     def _cancel_payment(self):
         """Hộp thanh toán Google Play xoay dọc màn hình. Hủy bằng phím Back, không bao giờ chạm vào nó."""
@@ -598,7 +598,7 @@ class Bot:
             self.tap(*m.center)
         elif kind in ("tap_xy", "swipe"):
             if not self.wait_for(s["require"], {"timeout": s.get("timeout", 12), "threshold": s.get("threshold", DEFAULT_THRESHOLD),
-                                                 "popups": s.get("popups", True)}):
+                                                 "popups": s.get("popups", True), "any_color": s.get("any_color", False)}):
                 raise FlowError(f"không đúng màn hình (cần thấy '{s['require']}')")
             if kind == "tap_xy":
                 self.tap(*s["at"])
@@ -759,7 +759,8 @@ class Bot:
             report(self, self.progress.get(key, 0), s["times"])
             if "while" in s and not self.wait_for(s["while"], {"timeout": s.get("while_timeout", 12),
                                                                "threshold": s.get("while_threshold", DEFAULT_THRESHOLD),
-                                                               "region": s.get("while_region")}):
+                                                               "region": s.get("while_region"),
+                                                               "any_color": s.get("while_any_color", False)}):
                 self.log(f"  Không còn lượt nữa (đã làm {self.progress.get(key, 0)})")
                 break
             if "until" in s and self.wait_for(s["until"], {"timeout": 2, "threshold": s.get("until_threshold", DEFAULT_THRESHOLD),

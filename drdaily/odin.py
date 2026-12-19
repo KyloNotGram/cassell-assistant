@@ -8,6 +8,7 @@ import time
 from .bot import BLANK, FlowError
 
 READY = ["odin_fight", "odin_retry"]
+READY_AT = [1020, 630, 1250, 700]  # nút "Khiêu chiến lại" rộng hơn K.Chiến, bắt đầu từ x=1033
 START = ["odin_lever", "odin_quick", "odin_pick"]
 
 
@@ -16,7 +17,7 @@ def prepare(bot, timeout=120):
     end = time.monotonic() + timeout
     while time.monotonic() < end:
         screen = bot.shot()
-        if bot.see(screen, READY, {"threshold": 0.8, "region": [1050, 630, 1240, 700]}):
+        if bot.see(screen, READY, {"threshold": 0.8, "region": READY_AT}):
             return
         box = bot.see(screen, "odin_pick_box")
         button = None if box else bot.see(screen, START)

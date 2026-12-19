@@ -20,8 +20,9 @@
   {
    "do": "repeat",
    "times": 2,
-   "while": "free_recruit",
-   "while_threshold": 0.78,
+   "while": "free_recruit_text",
+   "while_any_color": true,
+   "while_threshold": 0.8,
    "while_timeout": 20,
    "steps": [
     {
@@ -30,8 +31,9 @@
       755,
       631
      ],
-     "require": "free_recruit",
-     "threshold": 0.78,
+     "require": "free_recruit_text",
+     "any_color": true,
+     "threshold": 0.8,
      "after": 6
     }
    ]

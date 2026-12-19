@@ -200,7 +200,10 @@ def match(bot):
     finished = won = False
     while time.monotonic() < end:
         screen = bot.shot()
-        if bot.see(screen, "sg_cards"):
+        if bot.see(screen, "popup_blank_rank_up"):  # màn Tăng Bậc phủ lên, nút phía sau chưa bấm được
+            bot.tap(*BLANK)
+            bot.sleep(1.5)
+        elif bot.see(screen, "sg_cards"):
             finished = won = True  # chỉ người thắng mới được lật thẻ
             flip_card(bot)
         elif bot.see(screen, "sg_result"):

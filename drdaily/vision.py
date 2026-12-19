@@ -129,6 +129,6 @@ class Templates:
         return bool(found) and all(
             np.percentile(screen[m.y:m.y + m.h, m.x:m.x + m.w], 97) < 0.65 * np.percentile(tpl, 97) for m in found)
 
-    def find(self, screen, name, threshold=DEFAULT_THRESHOLD, region=None):
-        found = self.find_all(screen, name, threshold, region)
+    def find(self, screen, name, threshold=DEFAULT_THRESHOLD, region=None, any_color=False):
+        found = self.find_all(screen, name, threshold, region, any_color)
         return max(found, key=lambda m: m.score) if found else None
