@@ -3,10 +3,9 @@
 {"last": {"time", "kim_cuong", "vang", "the_luc"}, "days": {ngày game: {id quy trình: [số đã tiêu mỗi lần chạy]}}}
 Số đã tiêu là mức thay đổi ròng (trước trừ sau); None nghĩa là lần đó không đo được.
 """
-import json
 from datetime import datetime
 
-from . import DATA, player
+from . import DATA, player, store
 from .bot import HOME, FlowError, Stopped, game_day
 from .device import DeviceError
 from .reader import Reader
@@ -16,19 +15,13 @@ KEEP = 60
 
 
 def load():
-    try:
-        data = json.loads(PATH.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        data = {}
-    if not isinstance(data, dict):
-        data = {}
+    data = store.load(PATH)
     return {"last": data.get("last") or {}, "days": data.get("days") or {}}
 
 
 def save(data):
     data["days"] = dict(sorted(data["days"].items())[-KEEP:])
-    PATH.parent.mkdir(parents=True, exist_ok=True)
-    PATH.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    store.save(PATH, data)
 
 
 def add_spent(fid, spent, day=None):

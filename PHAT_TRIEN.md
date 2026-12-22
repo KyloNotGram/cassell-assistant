@@ -56,6 +56,13 @@ Liên kết, Discord và các câu hỏi thường gặp nằm trong `drdaily/ho
 
 - Mục có thể tốn Kim Cương mà lần trước bị lỗi hoặc dừng giữa chừng thì lượt tự chạy không làm lại; bấm chạy tay thì vẫn chạy.
 
+- **Kẹt ở màn lạ** (90 giây không về được sảnh): ứng dụng lưu ảnh `ket_man`, tắt và mở lại game rồi đi tiếp, tối đa 3 lần mỗi lượt (`restart_game` và `MAX_RESTARTS` trong `drdaily/bot.py`). Mở lại vẫn kẹt thì dừng cả lượt, không tự tắt máy; bấm **Chạy tiếp** để làm nốt. Mục có thể tốn Kim Cương mà đã làm dở thì không làm lại. **Chưa chạy thật lần nào.**
+
+## Dữ liệu và nhật ký
+
+- Tệp JSON trong `data` phải đọc và ghi qua `drdaily/store.py`: ghi ra tệp tạm rồi mới thay, kèm bản dự phòng `.bak`. Tệp hỏng thì tự lấy lại từ `.bak`, giữ bản hỏng thành `.hong` và báo trong nhật ký. Xóa hẳn `config.json` vẫn là về mặc định.
+- Nhật ký ghi ngay vào `data/logs/YYYY-MM-DD.log`, giữ 14 ngày (`drdaily/journal.py`). Trang Nhật ký có nút **Mở thư mục nhật ký**. Bật che địa chỉ IP thì các tệp cũ cũng được che.
+
 ## Đọc số
 
 - Ứng dụng đọc Kim Cương, Vàng, Thể Lực ở sảnh. Đọc không chắc thì báo không đo được, không đoán.

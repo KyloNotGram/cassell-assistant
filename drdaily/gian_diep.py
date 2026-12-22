@@ -4,13 +4,12 @@ Trong trận ứng dụng không chạm gì: hết giờ game tự điền mô t
 bảng này không tự đóng nên phải bấm "Thoát game". Coi là xong khi màn chờ hoặc sảnh hiện lại.
 Ảnh các màn trong trận được lưu vào data/gian_diep để bổ sung mẫu sau.
 """
-import json
 import time
 from datetime import date, datetime, timedelta
 
 import numpy as np
 
-from . import DATA
+from . import DATA, store
 from .bot import HOME, HOME_BUTTON, FlowError, checkpoint, closed_for_today, game_day, report
 from .vision import write_image
 
@@ -32,17 +31,13 @@ def week(now=None):
 
 
 def played():
-    try:
-        data = json.loads(PATH.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return 0
+    data = store.load(PATH)
     return data.get("count", 0) if data.get("week") == week() else 0
 
 
 def add_match():
     count = played() + 1
-    PATH.parent.mkdir(parents=True, exist_ok=True)
-    PATH.write_text(json.dumps({"week": week(), "count": count}), encoding="utf-8")
+    store.save(PATH, {"week": week(), "count": count})
     return count
 
 

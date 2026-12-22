@@ -1,9 +1,8 @@
 """Lịch hẹn: lịch hằng ngày và lịch riêng của Thám Hiểm. Không dính tới giao diện."""
-import json
 import re
 from datetime import datetime, timedelta
 
-from . import DATA, plan
+from . import DATA, plan, store
 
 SEEN = DATA / "schedule_seen.json"  # {tên lịch: lần cuối ứng dụng còn thức để canh lịch đó}
 MAX_DELAY = 600  # phút
@@ -64,7 +63,7 @@ class CatchUp:
 
     def __init__(self, now):
         try:
-            saved = json.loads(SEEN.read_text(encoding="utf-8"))
+            saved = store.load(SEEN)
             self.seen = {k: datetime.fromisoformat(saved[k]) for k in NAMES if k in saved}
         except (OSError, ValueError, TypeError):
             self.seen = {}
@@ -108,8 +107,7 @@ class CatchUp:
 
     def _save(self):
         try:
-            SEEN.parent.mkdir(parents=True, exist_ok=True)
-            SEEN.write_text(json.dumps({k: v.isoformat(timespec="seconds") for k, v in self.marks.items()}), encoding="utf-8")
+            store.save(SEEN, {k: v.isoformat(timespec="seconds") for k, v in self.marks.items()}, backup=False)
         except OSError:
             pass  # phút sau ghi lại
 

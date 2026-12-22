@@ -15,7 +15,7 @@ from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
 
-from . import DATA, FROZEN, VERSION, autostart, battles, config, history, hoi_dap, plan, player, power, schedule, theme as T, tray, update, wallet
+from . import DATA, FROZEN, VERSION, autostart, battles, config, history, hoi_dap, journal, plan, player, power, schedule, store, theme as T, tray, update, wallet
 from .bot import (HOME, SEASON_FROM, WAITING, Bot, State, Stopped, game_day, in_season_final, is_hidden, is_live, is_open, load_flows,
                   option_value, run_flows)
 from .control import Control
@@ -127,6 +127,7 @@ class App(DarkTitle, ctk.CTk):
         page = self.pages["nhat_ky"] = ctk.CTkFrame(self, fg_color="transparent", corner_radius=0)
         head = self._page_title(page, "Nhật ký", "Mọi việc ứng dụng đã làm từ lúc mở.")
         ctk.CTkButton(head, text="  Quay lại", image=T.icon("E72B", size=13), height=32, command=self._leave_log).pack(side="right")
+        ctk.CTkButton(head, text="Mở thư mục nhật ký", height=32, command=self._open_logs).pack(side="right", padx=8)
         self.before_log = "tong_quan"  # trang đang xem trước khi mở nhật ký
         self.bind("<Escape>", lambda _: self._leave_log())
         self.logbox = ctk.CTkTextbox(page, font=(T.BODY, 13), wrap="word", state="disabled")
@@ -197,6 +198,10 @@ class App(DarkTitle, ctk.CTk):
                 pass  # MuMu chưa mở thì thôi, lượt chạy sau sẽ đọc
         if not self.busy:
             threading.Thread(target=work, daemon=True).start()
+
+    def _open_logs(self):
+        journal.FOLDER.mkdir(parents=True, exist_ok=True)
+        os.startfile(journal.FOLDER)
 
     def _leave_log(self):
         if self.current == "nhat_ky":
@@ -1029,6 +1034,7 @@ class App(DarkTitle, ctk.CTk):
                 self.logbox.insert("end", IP.sub(HIDDEN, text))
                 self.logbox.configure(state="disabled")
             self.recent = deque((IP.sub(HIDDEN, line) for line in self.recent), maxlen=self.recent.maxlen)
+            journal.rewrite(lambda text: IP.sub(HIDDEN, text))
         self.refresh()
 
     def _save_settings(self):
@@ -1375,7 +1381,9 @@ class App(DarkTitle, ctk.CTk):
 
     # ---- vòng lặp giao diện -----------------------------------------------
     def log(self, text):
-        self.events.put(("log", IP.sub(HIDDEN, text) if self.cfg["hide_ip"] else text))
+        text = IP.sub(HIDDEN, text) if self.cfg["hide_ip"] else text
+        journal.write(text)  # ghi ngay ở đây: máy có thể tắt trước khi giao diện kịp hiện dòng này
+        self.events.put(("log", text))
 
     def report_callback_exception(self, *error):
         """Lỗi trong giao diện: ghi lại rồi chạy tiếp, vì pythonw không có chỗ in ra."""
@@ -1463,6 +1471,8 @@ class App(DarkTitle, ctk.CTk):
             self.after(1000, self._tick)
 
     def _every_second(self):
+        for line in store.take_notes():
+            self.log(line)
         rec = self.recorder
         put(self.rec_info, text=f"Đang ghi: {rec.count} thao tác, mục: {rec.label or '(chưa đánh dấu)'}" if rec else "Chưa ghi")
         if self.shown_day != game_day() and not self.busy:

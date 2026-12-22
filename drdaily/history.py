@@ -1,7 +1,5 @@
 """Lịch sử các ngày, lưu trong data/history.json: {ngày game: {id quy trình: trạng thái}}."""
-import json
-
-from . import DATA
+from . import DATA, store
 
 PATH = DATA / "history.json"
 STATE = DATA / "state.json"
@@ -10,11 +8,7 @@ KEEP = 60  # số ngày giữ lại
 
 
 def _read(path):
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return data if isinstance(data, dict) else {}
+    return store.load(path)
 
 
 def load():
@@ -27,8 +21,7 @@ def sync():
     if state.get("day") and state.get("done") and days.get(state["day"]) != state["done"]:
         days[state["day"]] = state["done"]
         days = dict(sorted(days.items())[-KEEP:])
-        PATH.parent.mkdir(parents=True, exist_ok=True)
-        PATH.write_text(json.dumps(days, ensure_ascii=False, indent=1), encoding="utf-8")
+        store.save(PATH, days)
     return days
 
 
@@ -38,8 +31,7 @@ def load_run():
 
 
 def save_run(run):
-    RUN.parent.mkdir(parents=True, exist_ok=True)
-    RUN.write_text(json.dumps(run, ensure_ascii=False, indent=1), encoding="utf-8")
+    store.save(RUN, run)
 
 
 def count(done):

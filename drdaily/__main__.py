@@ -4,6 +4,7 @@ python -m drdaily run         chạy các daily đang bật rồi thoát
 python -m drdaily thu        tự kiểm tra bản này có mở được không (dùng khi cập nhật)
 python -m drdaily check       cho biết đang thấy hình mẫu nào trên màn hình (không chạm gì)
 """
+import re
 import sys
 import traceback
 
@@ -44,11 +45,18 @@ def main(argv):
             ctypes.windll.user32.MessageBoxW(0, "Ứng dụng gặp lỗi. Chi tiết trong data\\crash.log", "Cassell Assistant", 0x10)
             return 1
         return 0
-    from . import config
-    from .bot import Bot, load_flows, run_flows
+    from . import config, journal
+    from .bot import Bot, StuckRun, load_flows, run_flows
     from .device import Device
     cfg = config.load()
-    bot = Bot(Device(cfg["instance"]), **config.pace(cfg))
+
+    def log(text):
+        if cfg["hide_ip"]:
+            text = re.sub(r"\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?", "•••", text)
+        print(text)
+        journal.write(text)
+
+    bot = Bot(Device(cfg["instance"]), log=log, **config.pace(cfg))
     if command == "check":
         print("Kết nối:", bot.dev.connect(), "| game đang mở:", bot.dev.game_running())
         screen = bot.shot()
@@ -58,10 +66,14 @@ def main(argv):
                 print(f"  thấy {name} tại {m.center} ({m.score:.2f})")
         return 0
     if command == "run":
-        bot.ensure_ready()
         flows = [f for f in load_flows() if config.is_enabled(cfg, f)]
         bot.auto_lixi = any(f["id"] == "li_xi_hoi" and config.is_enabled(cfg, f) for f in load_flows())
-        result = run_flows(bot, flows, allow_spend=cfg["allow_spend"], options=cfg["options"])
+        try:
+            bot.ensure_ready()
+            result = run_flows(bot, flows, allow_spend=cfg["allow_spend"], options=cfg["options"])
+        except StuckRun as e:
+            log(f"✖ {e}")
+            return 1
         return 1 if "lỗi" in result.values() else 0
     print(__doc__)
     return 2

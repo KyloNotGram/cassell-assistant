@@ -250,6 +250,8 @@ def test_address_is_masked_in_the_log(app):
     app._pump()
     text = app.logbox.get("1.0", "end")
     assert "127.0" not in text and "16384" not in text and text.count(gui.HIDDEN) == 2
+    saved = next(gui.journal.FOLDER.glob("*.log")).read_text(encoding="utf-8")
+    assert "Đã kết nối •••" in saved and "Không kết nối được" in saved and "127.0" not in saved
 
 
 def test_saved_config_comes_back(app, monkeypatch, tmp_path):
@@ -382,3 +384,29 @@ def test_shutdown_waits_for_other_windows_and_can_be_cancelled(app, monkeypatch)
         app.power_left = 1
         app._count_down(app.power_popup)
         assert calls == expected and not app.power_popup
+
+
+def test_a_stuck_game_pauses_the_run_and_never_shuts_the_computer_down(app, monkeypatch):
+    class Bot:
+        launched, progress = None, {}
+        def __init__(self, *a, **k): pass
+        def ensure_ready(self): raise gui_bot.StuckRun("vẫn kẹt")
+
+    from drdaily import bot as gui_bot
+    planned = []
+    monkeypatch.setattr(gui, "Bot", Bot)
+    monkeypatch.setattr(gui, "Device", lambda *a: None)
+    monkeypatch.setattr(app, "_plan_shutdown", lambda: planned.append(1))
+    app.cfg["shutdown_pc"] = True
+    app.run({"thu"}, anyway=True)
+    until(app, lambda: not app.busy)
+    assert app.paused and not planned and app.controls()["main"][1].startswith("Chạy tiếp")
+
+
+def test_recovered_file_is_reported_in_the_log(app):
+    config.save(app.cfg)
+    config.PATH.write_text("{", encoding="utf-8")
+    config.load()
+    app._every_second()
+    app._pump()
+    assert "config.json bị hỏng, đã khôi phục" in app.logbox.get("1.0", "end")

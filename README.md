@@ -78,4 +78,6 @@ Cài đặt, nhật ký và ảnh màn hình khi lỗi chỉ lưu trong thư m�
 
 ## Khi gặp lỗi
 
+Nhật ký 14 ngày gần nhất nằm trong `data\logs`, mở nhanh bằng nút **Mở thư mục nhật ký** ở trang Nhật ký. Game kẹt ở màn lạ thì ứng dụng tự mở lại game rồi chạy tiếp.
+
 Mở mục bị lỗi, bấm **Xem ảnh lỗi** để biết game dừng ở màn nào, đưa game về sảnh rồi bấm **Chạy mục này**. Hay bấm trượt thì giảm **Tốc độ thao tác**. Các câu hỏi khác có trong tab **Hướng Dẫn**.

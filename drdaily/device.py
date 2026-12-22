@@ -170,5 +170,8 @@ class Device:
     def game_running(self):
         return self.foreground_package() == GAME_PACKAGE
 
+    def stop_game(self):
+        self.shell(f"am force-stop {GAME_PACKAGE}")
+
     def launch_game(self):
         self.shell(f"monkey -p {GAME_PACKAGE} -c android.intent.category.LAUNCHER 1")

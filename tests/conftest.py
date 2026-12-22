@@ -2,6 +2,8 @@
 import time
 import tkinter
 
+import pytest
+
 _create = tkinter.Tk.__init__
 BROKEN = ("installed properly", "couldn't read file", "tcl_findLibrary")  # các dạng của cùng một lỗi nạp tệp
 
@@ -17,3 +19,11 @@ def _patient(self, *args, **kwargs):
 
 
 tkinter.Tk.__init__ = _patient
+
+
+@pytest.fixture(autouse=True)
+def _own_journal(tmp_path, monkeypatch):
+    """Kiểm thử không được ghi vào nhật ký thật trong data/logs."""
+    from drdaily import journal, store
+    monkeypatch.setattr(journal, "FOLDER", tmp_path / "logs")
+    store.take_notes()

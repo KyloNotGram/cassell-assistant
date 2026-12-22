@@ -2,11 +2,10 @@
 
 {ngày game: {id quy trình: [dòng chữ, ...]}}
 """
-import json
 import re
 from datetime import date, datetime
 
-from . import DATA
+from . import DATA, store
 from .bot import VN, game_day
 
 PATH = DATA / "battles.json"
@@ -14,18 +13,13 @@ KEEP = 60
 
 
 def load():
-    try:
-        data = json.loads(PATH.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return data if isinstance(data, dict) else {}
+    return store.load(PATH)
 
 
 def add(fid, line):
     data = load()
     data.setdefault(game_day(), {}).setdefault(fid, []).append(line)
-    PATH.parent.mkdir(parents=True, exist_ok=True)
-    PATH.write_text(json.dumps(dict(sorted(data.items())[-KEEP:]), ensure_ascii=False, indent=1), encoding="utf-8")
+    store.save(PATH, dict(sorted(data.items())[-KEEP:]))
 
 
 def note(bot, line):

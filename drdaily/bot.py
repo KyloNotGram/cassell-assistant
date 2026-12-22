@@ -6,7 +6,7 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from . import DATA, FLOWS, SCREEN_W, power
+from . import DATA, FLOWS, SCREEN_W, power, store
 from .device import DeviceError
 from .vision import DEFAULT_THRESHOLD, Templates, write_image, free_commit_mb
 
@@ -15,6 +15,7 @@ HOME_BUTTON = "btn_home"
 WAITING = "chờ giờ mở"
 CLOSED = "nghỉ hôm nay"
 MISSED = "đã qua giờ"
+MAX_RESTARTS = 3   # số lần mở lại game vì kẹt màn trong một lượt chạy
 MIN_FREE_MB = 200  # dưới mức này OpenCV có thể làm ứng dụng sập
 FAST = 0.35
 ANR = "popup_tap_anr"
@@ -44,6 +45,14 @@ RESET_HOUR = 5
 
 class FlowError(RuntimeError):
     pass
+
+
+class StuckError(FlowError):
+    """Không về được sảnh: game kẹt ở một màn ứng dụng không biết."""
+
+
+class StuckRun(FlowError):
+    """Mở lại game rồi mà vẫn kẹt: chạy tiếp các mục sau cũng chỉ lỗi theo, nên dừng cả lượt."""
 
 
 class AlreadyDone(Exception):
@@ -251,17 +260,13 @@ class State:
         self.path = Path(path)
 
     def today(self):
-        try:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return {}
+        data = store.load(self.path)
         return data.get("done", {}) if data.get("day") == game_day() else {}
 
     def mark(self, flow_id, status):
         done = self.today()
         done[flow_id] = status
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps({"day": game_day(), "done": done}, ensure_ascii=False, indent=1), encoding="utf-8")
+        store.save(self.path, {"day": game_day(), "done": done})
 
 
 class Bot:
@@ -281,6 +286,8 @@ class Bot:
         self.close_manager = False  # mở được máy ảo thì đóng cửa sổ quản lý MuMuPlayer
         self.launched = None  # pid của máy ảo do lượt này mở
         self.on_report = None  # hàm(số trận xong, tổng số trận)
+        self.restarts = 0  # số lần đã mở lại game vì kẹt màn trong lượt này
+        self.phase = ""    # quy trình đang chạy: "" chưa làm bước nào, "đang làm", "xong" các bước
         self.fence = None   # các vùng được phép chạm khi ở màn bán gói; None là không giới hạn
 
     def check_stop(self):
@@ -522,7 +529,30 @@ class Bot:
                 self.sleep(2)
             else:
                 self.sleep(2)  # đang tải hoặc màn hình lạ: chỉ chờ, không chạm bừa
-        raise FlowError("Không về được sảnh chính (màn hình lạ).")
+        raise StuckError("Không về được sảnh chính (màn hình lạ).")
+
+    def restart_game(self):
+        """Kẹt ở màn lạ: tắt hẳn game rồi mở lại cho về sảnh. Không được nữa thì StuckRun."""
+        self.check_stop()
+        self.save_error("ket_man")  # để sau này thêm mẫu cho màn này
+        if self.restarts >= MAX_RESTARTS:
+            raise StuckRun(f"game lại kẹt sau {MAX_RESTARTS} lần mở lại, dừng lượt chạy. Hãy xem ảnh ket_man trong data/errors")
+        self.restarts += 1
+        self.log(f"Kẹt ở màn hình lạ, tắt và mở lại game (lần {self.restarts}/{MAX_RESTARTS})...")
+        try:
+            self.fence = None
+            self.dev.stop_game()
+            for _ in range(10):
+                if not self.dev.game_running():
+                    break
+                self.sleep(1)
+            else:
+                raise DeviceError("không tắt được game")
+            self.ensure_ready()
+        except StuckRun:
+            raise
+        except (FlowError, DeviceError) as e:
+            raise StuckRun(f"đã mở lại game mà vẫn không về được sảnh, dừng lượt chạy ({e})") from e
 
     def ensure_ready(self):
         info = self.dev.mumu_info()
@@ -549,7 +579,10 @@ class Bot:
             self._wait_landscape(60)
             self.go_home(timeout=240)
         else:
-            self.go_home()
+            try:
+                self.go_home()
+            except StuckError:
+                self.restart_game()
 
     def _wait_landscape(self, timeout):
         end = time.monotonic() + timeout
@@ -593,7 +626,9 @@ class Bot:
         if self.progress.get("flow") != flow.get("id"):
             self.progress = {"flow": flow.get("id")}
         self.careful = is_trade(flow)
+        self.phase = ""
         self.go_home()
+        self.phase = "đang làm"
         for i, step in enumerate(mark_fixed(flow["steps"]), 1):
             try:
                 self._step(step)
@@ -603,8 +638,9 @@ class Bot:
             except KeyError as e:
                 raise FlowError(f"bước {i}: {e.args[0]}") from e
             except FlowError as e:
-                raise FlowError(f"bước {i}: {e}") from e
+                raise type(e)(f"bước {i}: {e}") from e  # giữ loại lỗi: StuckError phải mở lại game
         self.progress = {}
+        self.phase = "xong"
         self.go_home()
 
     def _step(self, s):
@@ -846,15 +882,24 @@ class Bot:
 
 
 def _attempt(bot, flow):
-    """Chạy một quy trình; game crash giữa chừng thì mở lại và làm lại một lần.
+    """Chạy một quy trình; game crash hoặc kẹt ở màn lạ thì mở lại và làm lại một lần.
 
-    Quy trình có thể tốn Kim Cương thì không làm lại, để không bao giờ trả tiền hai lần.
+    Quy trình có thể tốn Kim Cương mà đã làm dở thì không làm lại, để không bao giờ trả tiền hai lần.
     """
     try:
         bot.run_flow(flow)
-    except (FlowError, DeviceError):
+    except (FlowError, DeviceError) as e:
         if bot.dev.game_running():
-            raise
+            if not isinstance(e, StuckError):
+                raise
+            phase = bot.phase
+            bot.restart_game()
+            if phase == "xong":  # làm hết các bước rồi mới kẹt lúc về sảnh
+                return
+            if phase and flow.get("spends"):
+                raise FlowError(f"{e} Đã mở lại game; không tự chạy lại vì quy trình này có thể tốn Kim Cương") from e
+            bot.run_flow(flow)
+            return
         bot.log("Game đã bị tắt hoặc crash, đang mở lại...")
         bot.ensure_ready()
         if flow.get("spends"):
@@ -937,6 +982,8 @@ def run_flows(bot, flows, state=None, allow_spend=False, on_status=lambda fid, s
             state.mark(fid, "lỗi")
             bot.log(f"✖ {flow['name']}: {e}")
             bot.save_error(fid)
+            if isinstance(e, StuckRun):
+                raise
         else:
             status(fid, "xong")
             state.mark(fid, "xong")

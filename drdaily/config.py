@@ -3,7 +3,7 @@ import copy
 import json
 import re
 
-from . import DATA
+from . import DATA, store
 from .bot import FAST
 
 PATH = DATA / "config.json"
@@ -51,10 +51,7 @@ def _upgrade(saved):
 
 
 def load():
-    try:
-        saved = json.loads(PATH.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        saved = {}
+    saved = store.load(PATH)
     _upgrade(saved)
     if "speed" not in saved and saved.get("fast") is False:  # cài đặt bản cũ: Thao tác nhanh đang tắt
         saved["speed"] = "Chậm"
@@ -74,8 +71,7 @@ def pace(cfg):
 
 
 def save(cfg):
-    PATH.parent.mkdir(parents=True, exist_ok=True)
-    PATH.write_text(json.dumps(cfg, ensure_ascii=False, indent=1), encoding="utf-8")
+    store.save(PATH, cfg)
 
 
 def is_enabled(cfg, flow):
@@ -114,9 +110,7 @@ def saved_path(name):
 
 
 def write(cfg, path):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    data = {MARK: 1, **{k: v for k, v in cfg.items() if k not in OWN}}
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    store.save(path, {MARK: 1, **{k: v for k, v in cfg.items() if k not in OWN}}, backup=False)
 
 
 def read(path, current):
