@@ -30,6 +30,11 @@ def turns(bot, reader):
     raise FlowError("không đọc được số lượt khiêu chiến")
 
 
+def read_own(reader, screen):
+    """Lực chiến của mình. Nền có vệt sáng sau số (vd. "24740") thì đọc lại sau khi trừ nền."""
+    return reader.light_power(screen, OWN_POWER, left=338) or reader.light_power(screen, OWN_POWER, left=338, flat=True)
+
+
 def own_power(bot, reader):
     """Mở Dàn Trận để đọc lực chiến của mình rồi quay lại. Không đọc được thì không đánh."""
     bot._step({"do": "tap_xy", "at": list(TEAM), "require": "gw_list", "after": 3, "fixed": True, "expect": "gw_team"})
@@ -37,7 +42,7 @@ def own_power(bot, reader):
     for _ in range(8):
         screen = bot.shot()
         if bot.see(screen, "gw_team"):
-            read = reader.light_power(screen, OWN_POWER, left=338)
+            read = read_own(reader, screen)
             if read and read == power:  # hai ảnh liền nhau phải đọc ra cùng một số
                 break
             power = read

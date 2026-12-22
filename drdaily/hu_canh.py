@@ -10,7 +10,7 @@ from .reader import Reader, enlarge
 KEEP = {"popups": False}  # các hộp ở đây làm mờ màn phía sau, đừng để bị đóng như popup
 ASIDE = (1200, 640)       # chỗ trống của Tín Hiệu Tư Duy, chạm để đóng hộp
 HEADER = (600, 30)        # thanh tiêu đề của bản đồ ải: (640, 665) ở đó là rương treo máy
-LOCKED = {"region": [815, 595, 1000, 650]}  # thanh "Đếm ngược mở khóa bản đồ Chương N"
+LOCKED = {"region": [800, 595, 1280, 650]}  # thanh "Đếm ngược mở khóa bản đồ Chương N", dịch ngang theo độ dài giờ còn lại
 DONE = {"region": [1170, 655, 1280, 700]}
 PLUS_DOT = {"region": [860, 480, 912, 532]}
 RANK_DOT = {"region": [500, 634, 544, 677], "threshold": 0.8}  # dấu ! ở nút Thưởng của Hư Cảnh
@@ -124,12 +124,10 @@ def stages(bot, minutes):
     if not button:
         bot.log("  Không có ải tiếp theo: đã qua hết ải đang mở.")
         return
-    if bot.see(bot.shot(), "mv_locked", LOCKED):  # đã đánh hết chương, chương sau đang đếm ngược mới mở
-        bot.log("  Chương tiếp theo chưa mở khóa: đã qua hết ải đang mở.")
-        return
     bot.tap(*button.center)
     bot.sleep(4)
     if not bot.wait_for("hw_team", {"timeout": 20, **KEEP}):
+        # Chỉ xét sau khi bấm: thanh đếm ngược có thể hiện cả khi chương này vẫn còn ải.
         if bot.see(bot.shot(), "mv_locked", LOCKED):
             bot.log("  Chương tiếp theo chưa mở khóa: đã qua hết ải đang mở.")
             return

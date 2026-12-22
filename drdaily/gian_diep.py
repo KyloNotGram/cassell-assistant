@@ -78,11 +78,14 @@ class Album:
 
 
 def enter(bot):
+    """Mở màn chờ. Trả về False khi game chưa mở trò này."""
     bot._step({"do": "tap_xy", "at": [1225, 520], "require": HOME, "after": 3, "fixed": True, "expect": "gd_card"})
     bot._step({"do": "tap", "image": "gd_card", "after": 3, "fixed": True, "expect": "gd_spy"})
     if bot.see(bot.shot(), "gd_soon"):  # thẻ còn ghi "Sắp ra mắt, mở sau N ngày": game chưa mở trò này
-        raise FlowError("Ai Là Gián Điệp chưa ra mắt trong game (thẻ ghi Sắp ra mắt), chờ đến khi thẻ hiện Đang mở")
+        bot.log("  Ai Là Gián Điệp chưa ra mắt trong game (thẻ ghi Sắp ra mắt), bỏ qua hôm nay.")
+        return False
     bot._step({"do": "tap", "image": "gd_spy", "after": 3, "fixed": True, "expect": "gd_start"})
+    return True
 
 
 def find_match(bot, minutes):
@@ -160,7 +163,8 @@ def claim(bot):
 
 def run(bot, step):
     goal, alone = step["count"], False
-    enter(bot)
+    if not enter(bot):
+        return
     while played() < goal and not closed_for_today(CLOSES):
         checkpoint(bot)
         report(bot, played(), goal)

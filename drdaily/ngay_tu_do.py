@@ -22,6 +22,7 @@ RALLY_TRIES = 3  # bấm Tập Kết chừng này lần vẫn chưa tới thì t
 RALLY_REST = 60  # rồi sau chừng này giây mới thử Tập Kết lại
 WALK = 15        # giây chờ nhân vật đi tới cờ trước khi bấm lại
 POINTS = [1048, 95, 1094, 116]    # số sau chữ "Điểm:", chữ sáng trên nền tối
+HEADER = (640, 40)  # thanh tiêu đề của bản đồ, không có nút nào
 JUMP = 80        # hai lần đọc liền nhau lệch hơn mức này thì coi là đọc sai
 FIGHT_GAP = 16   # sau mỗi lần khiêu chiến phải chờ 15 giây
 
@@ -110,7 +111,19 @@ def where(bot, screen):
 
 def enter(bot):
     bot._step({"do": "tap_xy", "at": [1219, 490], "require": "home_anchor", "after": 3, "fixed": True, "expect": "kv_list"})
-    bot._step({"do": "tap", "image": "td_card", "after": 3, "fixed": True, "expect": "td_page", **NO_POPUP})
+    bot._step({"do": "tap", "image": "td_card", "after": 3, "fixed": True, **NO_POPUP})
+    for _ in range(8):
+        if bot.wait_for("td_page", {"timeout": 6, **NO_POPUP}):
+            return
+        screen = bot.shot()
+        if bot.tpl.is_dimmed(screen, "td_page"):  # màn chào "Ngày Tự Do mở" phủ lên bản đồ
+            bot.log("  Đóng màn chào Ngày Tự Do")
+            bot.tap(*HEADER)
+        else:
+            card = bot.see(screen, "td_card")
+            if card:  # cú bấm đầu bị mất vì lag
+                bot.tap(*card.center)
+    raise FlowError("không mở được bản đồ Ngày Tự Do")
 
 
 def run(bot, step, flow_open=None):

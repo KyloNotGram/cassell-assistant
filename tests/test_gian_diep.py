@@ -103,7 +103,7 @@ def test_count_is_kept_for_the_weekend(monkeypatch):
 
 
 def test_run_reports_an_empty_queue_so_it_is_tried_again(monkeypatch):
-    monkeypatch.setattr(G, "enter", lambda b: None)
+    monkeypatch.setattr(G, "enter", lambda b: True)
     monkeypatch.setattr(G, "find_match", lambda b, m: False)
     monkeypatch.setattr(G, "claim", lambda b: None)
     monkeypatch.setattr(G, "closed_for_today", lambda c: False)
@@ -113,7 +113,7 @@ def test_run_reports_an_empty_queue_so_it_is_tried_again(monkeypatch):
 
 def test_run_plays_only_the_missing_matches(monkeypatch):
     for name in ("enter", "sit_out", "claim"):
-        monkeypatch.setattr(G, name, lambda b: None)
+        monkeypatch.setattr(G, name, lambda b: True)
     monkeypatch.setattr(G, "find_match", lambda b, m: True)
     monkeypatch.setattr(G, "closed_for_today", lambda c: False)
     G.add_match()

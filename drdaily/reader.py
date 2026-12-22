@@ -12,6 +12,7 @@ NAMES = {"slash": "/", "v": "v", "a": "a", "n": "n"}  # tên tệp -> ký tự; 
 BRIGHT = 200      # chữ trắng; bị popup phủ mờ thì tối hơn mức này nên không đọc
 MIN_SCORE = 0.80  # độ giống tối thiểu của từng ký tự
 WIDE = 14         # rộng hơn một ký tự thì có thể là hai số dính nhau
+MAX_GLUED = 4     # tối đa chừng này ký tự dính liền, vd. "443" trong 18443
 MIN_GAP = 0.04    # phải giống hơn hẳn ký tự đứng thứ hai
 
 # Thanh tài nguyên ở sảnh, [x1, y1, x2, y2]. Mép dưới nằm trên đường gạch chân.
@@ -65,6 +66,7 @@ def enlarge(gray):
 class Reader:
     def __init__(self, folder=GLYPHS):
         self.glyphs = [(NAMES.get(p.stem, p.stem.split("_")[0]), read_image(p)[:, :, 0]) for p in sorted(folder.glob("*.png"))]
+        self.widths = {char: glyph.shape[1] for char, glyph in self.glyphs}
         self.shapes = {}
         for char, glyph in self.glyphs:
             if char.isdigit() and char not in self.shapes:
@@ -91,16 +93,36 @@ class Reader:
         return ranked[0]
 
     def _chars(self, patch):
-        """Đọc một mảng sáng. Hai số dính nhau (vd. "43") thì thử cắt đôi, chỉ nhận khi cả hai nửa đều đọc chắc."""
+        """Đọc một mảng sáng. Nhiều số dính nhau (vd. "43", "443") thì thử các chỗ cắt, chỉ nhận khi mọi phần đều đọc chắc."""
         char, _ = self._char(patch)
         if char or patch.shape[1] < WIDE:
             return char
-        best = (0, None)
-        for cut in range(6, patch.shape[1] - 5):
-            (a, sa), (b, sb) = self._char(patch[:, :cut]), self._char(patch[:, cut:])
-            if a and b:
-                best = max(best, (min(sa, sb), a + b))
-        return best[1]
+        return max(self._glued(patch, MAX_GLUED), default=(0, None))[1]
+
+    def _glued(self, patch, most):
+        """[(điểm của phần kém nhất, chuỗi)] của mọi cách cắt mảng thành 2 tới 'most' ký tự mà không bỏ sót ký tự nào."""
+        width, parts = patch.shape[1], {}
+
+        def part(a, b):
+            if (a, b) not in parts:
+                parts[a, b] = self._char(patch[:, a:b])
+            return parts[a, b]
+
+        def cuts(start, left):
+            if width - start <= WIDE:
+                char, score = part(start, width)
+                if char:
+                    yield score, char
+            if left > 1:
+                for cut in range(start + 6, min(start + WIDE, width - 5)):
+                    char, score = part(start, cut)
+                    if char:
+                        for rest, text in cuts(cut, left - 1):
+                            yield min(score, rest), char + text
+
+        # Mẫu có viền 1 điểm ảnh mỗi bên. Mảng rộng hơn hẳn các chữ đọc được là đang nuốt mất một chữ, vd. "174" thành "14".
+        return [(score, text) for score, text in cuts(0, most)
+                if len(text) > 1 and width <= sum(self.widths[c] - 2 for c in text) + 4]
 
     def text(self, screen, region):
         x1, y1, x2, y2 = region
@@ -176,14 +198,20 @@ class Reader:
         rest = self._digits(blob[:, best[2]:], height) if best[1] else None
         return best[1] + rest if rest else None
 
-    def light_power(self, screen, region, middle=None, left=None):
+    def light_power(self, screen, region, middle=None, left=None, flat=False):
         """Lực chiến chữ sáng dạng "19407 vạn", tính bằng vạn.
 
         Phải thấy đủ: các chữ số cao bằng nhau rồi tới đúng 3 chữ thấp v, a, n. Thiếu chữ số đầu thì "19407" thành
         "9407" trông như người yếu, nên còn xét vị trí: 'middle' là giữa dòng chữ, 'left' là mép trái của số.
+        flat=True dùng khi có vệt sáng rộng nằm sau chữ.
         """
         x1, y1, x2, y2 = region
-        gray = screen[y1:y2, x1:x2].min(axis=2).astype(float)
+        gray = screen[y1:y2, x1:x2].min(axis=2)
+        if flat:  # trừ nền: chỉ giữ nét chữ mảnh, bỏ vệt sáng rộng phía sau. Lấy rộng hơn vùng đọc để mép không bị sai.
+            top, side = max(0, y1 - 20), max(0, x1 - 20)
+            wide = cv2.morphologyEx(screen[top:y2 + 20, side:x2 + 20].min(axis=2), cv2.MORPH_TOPHAT, np.ones((15, 15), np.uint8))
+            gray = wide[y1 - top:y2 - top, x1 - side:x2 - side]
+        gray = gray.astype(float)
         low, high = np.percentile(gray, 10), gray.max()
         if high - low < 60:
             return None

@@ -29,6 +29,9 @@ PAY_BLANK = (640, 28)
 AD = "ad_hoan_tra"
 AD_AT = {"region": [770, 185, 995, 255]}
 AD_CLOSE = (1104, 171)
+# Quảng cáo CloverTales tải game hiện giữa màn chờ: nút Download ở giữa là lối ra ứng dụng, nên chỉ bấm X góc phải trên.
+AD_DOWNLOAD = "ad_clovertales_download"
+AD_DOWNLOAD_CLOSE = (1103, 93)
 SUPPORT_REACH = 420         # nút hỗ trợ dính ở mép màn hình, bảng của nó mở ra rộng tới đây
 SUPPORT_SLOTS = (585, 420)  # độ cao để đỗ nút hỗ trợ: giữa Shop và avatar; chỗ thứ hai dùng khi cần bấm đúng đó
 PAY_ZONES = ([630, 18, 650, 38], [195, 12, 255, 54], [0, 90, 190, 600])  # thanh tiêu đề, nút về sảnh, menu trái
@@ -405,6 +408,12 @@ class Bot:
         if AD in self.tpl.names() and self.see(screen, AD, AD_AT):
             self.log("  Đóng bảng mời mua gói")
             self.tap(*AD_CLOSE)
+            self._tapped = False
+            self.sleep(1.5)
+            return True
+        if AD_DOWNLOAD in self.tpl.names() and self.see(screen, AD_DOWNLOAD):
+            self.log("  Đóng quảng cáo tải game (không bấm Download)")
+            self.tap(*AD_DOWNLOAD_CLOSE)
             self._tapped = False
             self.sleep(1.5)
             return True
