@@ -72,11 +72,20 @@ class Album:
             write_image(SHOTS / f"{datetime.now():%Y%m%d_%H%M%S}.png", screen)
 
 
+def locked(bot, screen, card):
+    """Thẻ trò chơi 'card' còn ghi "Sắp ra mắt". Mỗi thẻ có nhãn riêng ở góc dưới trái, nên chỉ xét quanh đúng thẻ đó."""
+    m = bot.see(screen, card)
+    if not m:
+        return False
+    x, y = m.center
+    return bool(bot.see(screen, "gd_soon", {"region": [max(0, x - 260), y + 120, x + 140, y + 210]}))
+
+
 def enter(bot):
     """Mở màn chờ. Trả về False khi game chưa mở trò này."""
     bot._step({"do": "tap_xy", "at": [1225, 520], "require": HOME, "after": 3, "fixed": True, "expect": "gd_card"})
     bot._step({"do": "tap", "image": "gd_card", "after": 3, "fixed": True, "expect": "gd_spy"})
-    if bot.see(bot.shot(), "gd_soon"):  # thẻ còn ghi "Sắp ra mắt, mở sau N ngày": game chưa mở trò này
+    if locked(bot, bot.shot(), "gd_spy"):  # thẻ còn ghi "Sắp ra mắt, mở sau N ngày": game chưa mở trò này
         bot.log("  Ai Là Gián Điệp chưa ra mắt trong game (thẻ ghi Sắp ra mắt), bỏ qua hôm nay.")
         return False
     bot._step({"do": "tap", "image": "gd_spy", "after": 3, "fixed": True, "expect": "gd_start"})

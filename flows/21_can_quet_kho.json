@@ -2,7 +2,7 @@
  "id": "can_quet_kho",
  "order": 21,
  "name": "Càn quét ải khó (5 Thể Lực)",
- "description": "Càn quét ải khó 1 lần.",
+ "description": "Càn quét ải khó 1 lần. Bật dùng rương thì khi thiếu Thể Lực, ứng dụng mở từng Rương Tiếp Tế Thể Lực trong túi cho đủ; không mua bằng Kim Cương.",
  "spends": false,
  "verified": true,
  "default": false,
@@ -13,15 +13,28 @@
    "after": 5
   },
   {
-   "do": "tap",
-   "image": "btn_sweep",
-   "after": 2.5
-  },
+   "do": "sweep",
+   "open": "btn_sweep",
+   "page": "btn_sweep",
+   "buttons": [
+    [
+     "sweep_x1",
+     5
+    ]
+   ],
+   "total": 5,
+   "chests": "${ruong}"
+  }
+ ],
+ "options": [
   {
-   "do": "tap",
-   "image": "sweep_x1",
-   "popups": false,
-   "after": 4
+   "key": "ruong",
+   "label": "Tự dùng rương Thể Lực",
+   "default": "Không",
+   "values": {
+    "Không": false,
+    "Có": true
+   }
   }
  ]
 }

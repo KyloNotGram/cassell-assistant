@@ -8,7 +8,7 @@ Biết đã tham gia chưa nhờ bảng nhiệm vụ: nhận xong thì dòng "th
 import time
 
 from .bot import HOME, HOME_BUTTON, FlowError, closed_for_today
-from .gian_diep import NO_POPUP, claim_button
+from .gian_diep import NO_POPUP, claim_button, locked
 
 CLOSES = "22:59"
 MATCH_MINUTES = 30                       # một lớp chừng 15 phút, quá lâu thế này là kẹt ở màn lạ
@@ -20,9 +20,14 @@ def in_match(bot, screen):
 
 
 def enter(bot):
+    """Vào màn mở lớp. Trả về False khi game chưa mở trò này."""
     bot._step({"do": "tap_xy", "at": [1225, 520], "require": HOME, "after": 3, "fixed": True, "expect": "gd_card"})
     bot._step({"do": "tap", "image": "gd_card", "after": 3, "fixed": True, "expect": "lh_card"})
+    if locked(bot, bot.shot(), "lh_card"):
+        bot.log("  Lớp Học Tư Bản chưa mở trong game (thẻ ghi Sắp ra mắt), bỏ qua hôm nay.")
+        return False
     bot._step({"do": "tap", "image": "lh_card", "after": 3, "fixed": True, "expect": "lh_open"})
+    return True
 
 
 def open_tasks(bot):
@@ -92,7 +97,8 @@ def claim(bot):
 
 
 def run(bot, step):
-    enter(bot)
+    if not enter(bot):
+        return
     if not joined(bot):
         if closed_for_today(CLOSES):
             raise FlowError("đã quá giờ đóng cửa Lớp Học Tư Bản")

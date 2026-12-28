@@ -387,7 +387,7 @@ def roll(bot):
 
 
 # ---- Đá Tập Luyện -----------------------------------------------------------
-MATRIX_ROW = {"threshold": 0.8, "region": [1125, 210, 1180, 266]}  # dấu + ở hàng "Thời gian còn"
+MATRIX_ROW = {"threshold": 0.8, "region": [1125, 205, 1200, 272]}  # dấu + ở hàng "Thời gian còn"; tên ma trận dài thì bảng rộng ra bên phải
 
 
 def in_matrix(bot):

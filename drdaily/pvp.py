@@ -6,6 +6,7 @@ from .bot import BLANK, HOME, FlowError, checkpoint, in_season_final, report
 from .reader import Reader
 
 NO_POPUP = {"popups": False}  # hộp đội hình cũng có nút X, đừng để bị đóng như popup
+REST = ["tb_rest", "tb_likes"]  # tiêu đề "GĐ Đình Chiến" hay bị logo tròn nổi của game đè lên, nên xem cả dòng "Số lần Like khả dụng"
 LIKES = {"Trên": (751, 332), "Giữa": (751, 617), "Trái": (397, 617), "Phải": (1137, 617)}
 
 
@@ -31,20 +32,20 @@ def can_like(screen, at):
 
 def like(bot, who):
     enter(bot, "arena_tranh_ba", "tb_page")
-    if not bot.wait_for("tb_rest", {"timeout": 5}):
+    if not bot.wait_for(REST, {"timeout": 5}):
         bot.log("  Không phải GĐ Đình Chiến, không có gì để like.")
         return
     count = 0
     for name in who:
         at = LIKES[name]
-        if not bot.wait_for("tb_rest"):
+        if not bot.wait_for(REST):
             raise FlowError("không còn ở màn Tranh Bá Đỉnh Cao")
         if not can_like(bot.shot(), at):
             bot.log(f"  {name}: đã like rồi.")
             continue
         bot.tap(*at)
         bot.sleep(2)
-        if not bot.wait_for("tb_rest"):  # đóng bảng quà nếu có
+        if not bot.wait_for(REST):  # đóng bảng quà nếu có
             raise FlowError("không còn ở màn Tranh Bá Đỉnh Cao")
         if can_like(bot.shot(), at):
             bot.log("  Bấm like mà nút không đổi: đã hết lượt like hôm nay.")

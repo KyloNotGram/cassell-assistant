@@ -11,6 +11,7 @@ from .reader import Reader
 KEEP = {"popups": False}  # các hộp ở đây đều có nút X, đừng để bị đóng như popup
 BANNER = {"threshold": 0.8, "region": [600, 10, 820, 200]}  # nút "Hủy" của thanh "Đang tự động khiêu chiến"
 STAMINA = [1160, 23, 1236, 43]
+STAMINA_HIGH = [1160, 18, 1236, 38]  # màn Diễn Tập đặt thanh tài nguyên cao hơn 4 điểm ảnh
 COST = 5
 WIN = "gw_win"
 # Trận đã kết thúc và game đang chờ: bảng kết quả, màn chuẩn bị, hoặc một hộp có nút X (vd. hết Thể Lực).
@@ -126,7 +127,7 @@ def stamina(bot, reader, page):
     for _ in range(12):
         screen = bot.shot()
         if bot.see(screen, page):
-            text = reader.text(screen, STAMINA) or ""
+            text = reader.text(screen, STAMINA) or reader.text(screen, STAMINA_HIGH) or ""
             now = text.split("/")[0] if text.count("/") == 1 else ""
             if now.isdecimal() and now == previous:
                 return int(now)
@@ -211,6 +212,79 @@ def spend(bot, reader=None):
             raise FlowError(f"Thể Lực đổi từ {have} thành {now}, khác dự tính; dừng cho chắc")
         have = now
     bot.log(f"  Thể Lực {first} → {have}.")
+
+
+# ---- càn quét cho nhiệm vụ ngày ------------------------------------------------
+CHEST = 50  # Thể Lực trong một Rương Tiếp Tế Thể Lực
+# Hộp hiện ra khi thiếu Thể Lực có hai nút: "Mua" bên trái tốn Kim Cương, không bao giờ chạm; "Dùng" bên phải.
+CHEST_BOX = {"region": [505, 255, 760, 295]}    # tên rương ở hộp thứ nhất
+CHEST_COUNT = {"region": [505, 210, 765, 250]}  # tên rương ở hộp chọn số lượng, game đặt sẵn là 1
+CHEST_USE = {"region": [722, 435, 882, 495]}    # nút "Dùng" của cả hai hộp
+
+
+def open_chest(bot, reader, page, have):
+    """Đang ở hộp thiếu Thể Lực: dùng đúng 1 rương rồi trả về Thể Lực mới."""
+    for where in (CHEST_BOX, CHEST_COUNT):
+        name = bot.wait_for("tl_name", {"timeout": 6, **where, **KEEP})
+        use = name and bot.wait_for("tl_use", {"timeout": 3, **CHEST_USE, **KEEP})
+        if not use:
+            raise FlowError("không dùng được rương Thể Lực, có thể đã hết rương")
+        bot.tap(*use.center)
+        bot.sleep(1.5)
+    now = stamina(bot, reader, page)
+    if not have + CHEST <= now <= have + CHEST + 2:
+        raise FlowError(f"dùng 1 rương mà Thể Lực đổi từ {have} thành {now}, dừng cho chắc")
+    bot.log(f"  Dùng 1 rương Thể Lực: {have} → {now}.")
+    return now
+
+
+def sweep(bot, step, reader=None):
+    """Càn quét tới khi tiêu đủ 'total' Thể Lực. Chỉ tính những gì Thể Lực thật sự giảm.
+
+    'buttons': [[ảnh nút, Thể Lực của nút], ...] từ nút lớn tới nút nhỏ. Còn không đủ cho nút lớn thì game tự càn ít lần hơn.
+    'open': nút mở hộp càn quét, nếu nút càn quét nằm trong một hộp.
+    """
+    reader = reader or Reader()
+    page, total, look = step["page"], step["total"], {"region": step.get("region")}
+    unit = min(cost for _, cost in step["buttons"])
+    spent, chests = bot.progress.get("spent", 0), 0
+    have = stamina(bot, reader, page)
+    while spent < total:
+        if have < unit and not step["chests"]:
+            raise FlowError(f"hết Thể Lực (còn {have}), mới càn quét được {spent}/{total} Thể Lực; "
+                            "bật 'Tự dùng rương Thể Lực' nếu muốn làm đủ")
+        button = next(name for name, cost in step["buttons"] if cost <= max(unit, total - spent))
+        if step.get("open"):
+            bot._step({"do": "tap", "image": step["open"], "after": 1.5, "fixed": True})
+        bot._step({"do": "tap", "image": button, "after": 1.5, "fixed": True, **look, **KEEP})
+        end = time.monotonic() + 20
+        while True:
+            screen = bot.shot()
+            done, short = bot.see(screen, "sw_result"), bot.see(screen, "tl_name", CHEST_BOX)
+            if done or short:
+                break
+            if time.monotonic() > end:
+                raise FlowError("bấm càn quét mà không thấy kết quả")
+            bot.sleep(0.5)
+        if short:
+            if have >= unit:
+                raise FlowError(f"còn {have} Thể Lực mà game báo thiếu, dừng cho chắc")
+            if chests * CHEST >= total:
+                raise FlowError("đã dùng đủ số rương dự tính mà vẫn thiếu Thể Lực, dừng cho chắc")
+            have = open_chest(bot, reader, page, have)
+            chests += 1
+            if step.get("open"):  # hộp càn quét có thể vẫn mở phía sau
+                bot.wait_for(step["open"])
+            continue
+        bot.tap(779, 558)  # Xác nhận
+        bot.sleep(1)
+        now = stamina(bot, reader, page)
+        if now > have - unit + 2:  # +2: Thể Lực tự hồi trong lúc chờ
+            raise FlowError(f"càn quét xong mà Thể Lực đổi từ {have} thành {now}, dừng cho chắc")
+        spent += -(-(have - now) // unit) * unit
+        bot.progress["spent"] = spent
+        have = now
+    bot.log(f"  Đã càn quét {spent} Thể Lực" + (f", dùng {chests} rương." if chests else "."))
 
 
 def run(bot, step):

@@ -22,7 +22,7 @@ Cần: MuMu chạy game ở 1280x720, Python 3.13.
 - Góc trái trên hiện avatar, tên và lực chiến, cắt từ sảnh game mỗi khi ứng dụng đọc tài nguyên (hoặc lúc mở ứng dụng mà game đang ở sảnh). Lưu ở `data/player`, code ở `drdaily/player.py`. **Cài Đặt, Riêng tư** có nút che người chơi và che địa chỉ IP trong nhật ký.
 - Biểu tượng ứng dụng vẽ trong `assets/art/app.svg`; sửa xong thì xuất lại `app.ico`.
 - **Tổng Quan** có dải Hôm nay: các Lối Chơi Hạn Giờ mở trong ngày kèm giờ và trạng thái (Sắp mở, Đang mở, Đã hết). Game đổi lịch thì sửa `EVENTS` trong `drdaily/events.py`; dải này chỉ để xem.
-- **Norma** (xanh) là màn bình thường. **EVA** (cam) chỉ tiếp quản khi chạy Thám Hiểm (cả Hư Cảnh: Vượt ải), Thí Luyện Kiếm Vực hoặc Ngày Tự Do, xong thì Norma trở lại. Cố định một theme trong Cài Đặt.
+- **Norma** (xanh) là màn bình thường. **EVA** (cam) chỉ tiếp quản khi chạy Thám Hiểm (cả Hư Cảnh: Vượt ải), Thí Luyện Kiếm Vực hoặc Ngày Tự Do (cả vòng liên server), xong thì Norma trở lại. Cố định một theme trong Cài Đặt.
 - Danh sách mục của EVA: `EVA`; mục đánh trận (dừng sau từng trận được): `COMBAT`. Cả hai ở `drdaily/plan.py`.
 - **Dừng sau trận này** đánh nốt trận đang dở rồi dừng; **Chạy tiếp** sẽ đếm tiếp số trận. **Bỏ qua mục này** sang mục kế, Chạy tiếp cũng không làm lại.
 - **Chạy tiếp** đi tiếp từ mục đang dở, không quay lại đầu danh sách; mục đã lỗi được thử lại sau, trước phần nhận Tín Chỉ.
@@ -56,7 +56,10 @@ Liên kết, Discord và các câu hỏi thường gặp nằm trong `drdaily/ho
 
 - Mục có thể tốn Kim Cương mà lần trước bị lỗi hoặc dừng giữa chừng thì lượt tự chạy không làm lại; bấm chạy tay thì vẫn chạy.
 
-- **Kẹt ở màn lạ** (90 giây không về được sảnh): ứng dụng lưu ảnh `ket_man`, tắt và mở lại game rồi đi tiếp, tối đa 3 lần mỗi lượt (`restart_game` và `MAX_RESTARTS` trong `drdaily/bot.py`). Mở lại vẫn kẹt thì dừng cả lượt, không tự tắt máy; bấm **Chạy tiếp** để làm nốt. Mục có thể tốn Kim Cương mà đã làm dở thì không làm lại. **Chưa chạy thật lần nào.**
+- **Kẹt ở màn lạ** (90 giây không về được sảnh): ứng dụng lưu ảnh `ket_man`, tắt và mở lại game rồi đi tiếp, tối đa 3 lần mỗi lượt (`restart_game` và `MAX_RESTARTS` trong `drdaily/bot.py`). Mở lại vẫn kẹt thì dừng cả lượt, không tự tắt máy; bấm **Chạy tiếp** để làm nốt. Mục có thể tốn Kim Cương mà đã làm dở thì không làm lại. Lúc mới mở game mà kẹt thì cũng được mở lại một lần.
+- **Máy ảo mất kết nối hoặc treo**: ứng dụng nối lại rồi làm tiếp (`recover_device`). ADB không trả lời hoặc MuMu không khởi động xong thì tắt và mở lại máy ảo, tối đa một lần mỗi lượt; máy ảo bỏ qua lệnh tắt thì ép đóng đúng tiến trình `MuMuNxDevice.exe` của nó (`kill_mumu`). Vẫn không được thì dừng cả lượt. **Phần tự mở lại máy ảo mới chỉ có kiểm thử, chưa gặp thật.**
+- **Mất mạng** ("Đang kết nối lại server..."): không chạm gì, chờ tối đa 90 giây (`OFFLINE_WAIT`), quá thì coi như kẹt màn. Hộp "Kết nối của bạn đã bị ngắt" thì bấm Xác nhận.
+- **Game có phiên bản mới**: mở lại game ngay, không chờ đủ 90 giây.
 
 ## Dữ liệu và nhật ký
 
@@ -79,7 +82,7 @@ Liên kết, Discord và các câu hỏi thường gặp nằm trong `drdaily/ho
 ## PvP
 
 - Sóng Gió Học Viện: đánh đủ số trận đã chọn, 6–99, mặc định 10 (không xét thắng thua), bấm bỏ qua từng trận, rồi nhận thưởng. Nghỉ thứ 6 (`"closed": [4]`).
-- Tranh Bá Đỉnh Cao: chỉ like trong GĐ Đình Chiến; chọn người để like (tối đa 3) trong tab PvP.
+- Tranh Bá Đỉnh Cao: chỉ like trong GĐ Đình Chiến, nhận bằng tiêu đề hoặc dòng "Số lần Like khả dụng" (logo tròn nổi của game hay đè lên tiêu đề); chọn người để like (tối đa 3) trong tab PvP.
 - Đối Kháng Vô Song: đánh người có Tổng LC thấp nhất; hết lượt miễn phí thì dùng vé tới khi còn 9 vé, rồi nhận thưởng. Chủ nhật chốt mùa (13/12/2026, mỗi 2 tuần) thì đợi tới 21:50 tự đánh hết vé, trước khi mùa reset lúc 22:00; ứng dụng phải đang mở.
 - Code ở `drdaily/pvp.py`.
 
@@ -91,13 +94,16 @@ Liên kết, Discord và các câu hỏi thường gặp nằm trong `drdaily/ho
 - **Khiêu chiến người trên cùng:** vừa tự động đánh boss vừa đánh người chơi đầu danh sách địch; thua thì mất Thể Lực trong bản đồ.
 - Thưởng điểm (100–400) tự gửi qua thư. Code ở `drdaily/kiem_vuc.py`.
 
-- Ngày Tự Do: 19:55 chủ nhật tự đi tới điểm tập kết Hội, không có thì vào quảng trường đã chọn (mặc định Bắc), tới cờ đã chọn và đứng nhận cống hiến tới 20:20; đủ điểm đã chọn (**Đủ điểm thì rời**, mặc định 600) thì tự rời sớm; hết Thể Lực trong bản đồ thì hồi phục rồi đi lại. **Ưu tiên theo tập kết Hội** (mặc định Có): bấm Tập Kết để tới điểm Hội đặt, Hội dời điểm thì đi theo; chưa có điểm hoặc bấm 3 lần không tới thì vào quảng trường đã chọn. Tắt thì không bao giờ bấm Tập Kết, lỡ đứng ở Ngoại Vi thì quay ra bản đồ. **Phần tập kết chưa chạy thật lần nào.** **Khiêu chiến người yếu nhất:** cứ 16 giây đánh người cuối danh sách địch đang thấy. Hội chưa mở đường tới quảng trường đó thì đợi ở bản đồ và thử lại. Không tham gia vòng liên server 20:45. Code ở `drdaily/ngay_tu_do.py`.
+- Ngày Tự Do: 19:55 chủ nhật tự đi tới điểm tập kết Hội, không có thì vào quảng trường đã chọn (mặc định Bắc), tới cờ đã chọn và đứng nhận cống hiến tới 20:20; đủ điểm đã chọn (**Đủ điểm thì rời**, mặc định 600) thì tự rời sớm; hết Thể Lực trong bản đồ thì hồi phục rồi đi lại. **Ưu tiên theo tập kết Hội** (mặc định Có): bấm Tập Kết để tới điểm Hội đặt, Hội dời điểm thì đi theo; chưa có điểm hoặc bấm 3 lần không tới thì vào quảng trường đã chọn. Tắt thì không bao giờ bấm Tập Kết, lỡ đứng ở Ngoại Vi thì quay ra bản đồ. **Khiêu chiến người yếu nhất:** cứ 16 giây đánh người cuối danh sách địch đang thấy. Hội chưa mở đường tới quảng trường đó thì đợi ở bản đồ và thử lại. Code ở `drdaily/ngay_tu_do.py`.
+
+- Ngày Tự Do Liên Server (`ngay_tu_do_ls`): 20:45 đến 21:10 chủ nhật, chỉ Top 2 Hội trong tuần được dự; mục riêng, tùy chọn riêng, dùng chung code với vòng thường. 20:45 bản đồ mới mở, 20:48 bắt đầu chuẩn bị, 20:50 khai trận. Bước có `"start"` là vòng này: tới giờ đó mà bản đồ chưa hiện chữ "Ngày Tự Do Liên Server" thì coi như Hội không được dự và bỏ qua. Lúc chuẩn bị game còn hiện điểm của vòng 19:55, nên chỉ tính mức rời sau khi đã thấy điểm thấp hơn mức đó. Giao diện vàng: tên điểm tập kết là chữ đen trên khung vàng, nhận bằng màu khung vì lá cờ đè lên cảnh nền.
 
 - Đối Kháng Hội: thứ 3, 5, 7 từ 10:00 đến 23:00, chạy cùng **Chạy tất cả** (không tự bật lúc 10:00). Mỗi lượt đánh người còn sống mạnh nhất bên địch mà lực chiến vẫn thấp hơn bạn, tìm từ Nội Điện tới Đại Sảnh rồi Hành Lang. Ai cũng mạnh hơn bạn thì đánh người yếu nhất để xả hết lượt. Kết quả từng trận hiện ngay dưới mục này (lưu trong `data/battles.json`). Người có số lực chiến bị hình che không đọc chắc thì bỏ qua. Code ở `drdaily/doi_khang_hoi.py`.
 
 - Đấu Trường Bàn Tròn: thứ 2, 4, 6, 7 từ 05:00 đến 21:00, chạy cùng **Chạy tất cả**. Chỉ tick Ủy Thác cho mọi đội, không tự bố trí hay đánh; ô đã tick thì không chạm. Code ở `drdaily/ban_tron.py`.
 
 - Ai Là Gián Điệp (Game Giải Trí): thứ 7 và chủ nhật, mặc định tắt. Tự ghép trận, treo máy, đủ số trận trong tuần (mặc định 3) thì nhận thưởng nhiệm vụ tuần. Chờ quá số phút đã đặt mà không có người thì hủy ghép và báo lỗi để lần chạy sau thử lại. Hết trận thì bấm "Thoát game" ở bảng phe thắng; nếu ứng dụng bị tắt giữa trận, lần chạy sau chờ hết trận đó rồi tính luôn. **Bấm "Thoát game" và nút nhận thưởng chưa chạy thật lần nào**; ảnh các màn trong trận tự lưu vào `data/gian_diep`. Code ở `drdaily/gian_diep.py`.
+- Hai trò Game Giải Trí không phải tuần nào cũng mở. Thẻ ghi "Sắp ra mắt" thì mục đó bỏ qua hôm nay; nhãn này chỉ được xét trên đúng thẻ của trò (`locked` trong `drdaily/gian_diep.py`).
 - Lớp Học Tư Bản của Tô Ân Hi (Game Giải Trí, thứ 7 và chủ nhật, mặc định tắt): chỉ vào lớp một lần rồi treo máy tới khi hết giờ (30 ngày game, khoảng 15 phút, vốn 10.000 để nguyên, không mua bán), bấm "Thoát" ở Bảng thành tích rồi nhận nhiệm vụ "1 lần tham gia" (200 Xu Giải Trí). Biết đã tham gia chưa nhờ bảng nhiệm vụ: nhận xong thì dòng tham gia mất, dòng đầu là "Tiền mặt kiếm được..."; đã tham gia thì không chơi lại. Các mốc tiền mặt (100.000 trở lên) cần buôn bán thật nên bỏ qua. Đã chạy thật: vào lớp, treo máy, màn Bảng thành tích, nhận thưởng, nhánh "đã tham gia". **Chưa chạy thật qua bước bấm "Thoát" bằng ứng dụng** (khi thử tay, game bị tắt ngay sau bảng thành tích). Code ở `drdaily/lop_hoc.py`.
 
 ## Phúc Lợi
@@ -181,6 +187,7 @@ Dòng lệnh: `.venv\Scripts\python -m drdaily run` (chạy daily), `check` (xem
 - **Chiêu Mộ:** hết 2 lượt miễn phí.
 - **Rương Chi Viện Hồn Khí:** mở 50 rương một lượt.
 - **Diễn Tập:** chọn kho báu và 1 hoặc 3 lượt ngay trong mục Nhiệm Vụ.
+- **Càn quét ải thường, ải khó và Diễn Tập** dùng chung lệnh `sweep` (`drdaily/explore.py`): đọc Thể Lực trước và sau mỗi lần, chỉ báo xong khi đã tiêu đủ. Tùy chọn **Tự dùng rương Thể Lực** (mặc định Không): thiếu thì mở từng Rương Tiếp Tế Thể Lực trong túi. Tắt mà hết Thể Lực thì mục đó báo lỗi, không ghi là xong. Hộp thiếu Thể Lực có nút "Mua" tốn Kim Cương ở bên trái, không bao giờ chạm. **Lúc hết sạch rương chưa gặp thật.**
 - **Odin:** hết 5 lượt miễn phí. Hết lượt thì nút đó tốn 50 Kim Cương, nên chỉ đánh khi thấy chữ "Lượt k.chiến miễn phí".
 - **Giải Đấu:** đánh 1 đối thủ ngẫu nhiên.
 - **Ủy Thác:** chọn bậc và số lượng trong mục Nhiệm Vụ. Mỗi thư 1500 điểm Đấu Trường; giá khác thì dừng.

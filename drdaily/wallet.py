@@ -107,4 +107,4 @@ class Meter:
         spent = None if before is None or after is None else before - after
         add_spent(fid, spent, day)
         self.bot.log("  Không đo được Kim Cương đã tiêu." if spent is None
-                     else f"  💎 {amount('', before)} → {amount('', after)}: tiêu {amount('', spent)}")
+                     else f"  💎 {amount('', before)} → {amount('', after)}: " + (f"nhận thêm {amount('', -spent)}" if spent < 0 else f"tiêu {amount('', spent)}"))

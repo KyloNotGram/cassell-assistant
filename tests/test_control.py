@@ -70,7 +70,7 @@ def test_finish_stops_between_battles():
 
 
 def test_combat_names_exist():
-    assert plan.EVA == {"cao_toc", "cot_truyen_kho", "hu_canh_vuot_ai", "kiem_vuc", "ngay_tu_do"} <= plan.COMBAT
+    assert plan.EVA == {"cao_toc", "cot_truyen_kho", "hu_canh_vuot_ai", "kiem_vuc", "ngay_tu_do", "ngay_tu_do_ls"} <= plan.COMBAT
     assert plan.COMBAT <= {f["id"] for f in B.load_flows()}
 
 

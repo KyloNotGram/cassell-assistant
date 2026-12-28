@@ -1,11 +1,11 @@
 {
  "spends": false,
- "verified": false,
+ "verified": true,
  "default": false,
  "id": "dien_tap",
  "order": 40,
  "name": "Diễn Tập Chiến Thuật",
- "description": "Càn quét ải cao nhất của kho báu bạn chọn. Mỗi lượt tốn 10 Thể Lực.",
+ "description": "Càn quét ải cao nhất của kho báu bạn chọn. Mỗi lượt tốn 10 Thể Lực. Bật dùng rương thì khi thiếu Thể Lực, ứng dụng mở từng Rương Tiếp Tế Thể Lực trong túi cho đủ; không mua bằng Kim Cương.",
  "options": [
   {
    "key": "kho",
@@ -22,8 +22,17 @@
    "label": "Số lượt",
    "default": "1 lượt",
    "values": {
-    "1 lượt": 1,
-    "3 lượt": 3
+    "1 lượt": 10,
+    "3 lượt": 30
+   }
+  },
+  {
+   "key": "ruong",
+   "label": "Tự dùng rương Thể Lực",
+   "default": "Không",
+   "values": {
+    "Không": false,
+    "Có": true
    }
   }
  ],
@@ -39,15 +48,26 @@
    "after": 4
   },
   {
-   "do": "tap",
-   "image": "drill_sweep${luot}",
+   "do": "sweep",
+   "page": "drill_sweep1",
    "region": [
     840,
     560,
     1185,
     640
    ],
-   "after": 4
+   "buttons": [
+    [
+     "drill_sweep3",
+     30
+    ],
+    [
+     "drill_sweep1",
+     10
+    ]
+   ],
+   "total": "${luot}",
+   "chests": "${ruong}"
   }
  ]
 }

@@ -42,7 +42,7 @@ FAQ = (
          "Kiểm tra lịch đã bật trong Lịch Hẹn, giờ có dạng 05:10, "
          "và không có lượt nào đang tạm dừng."),
         ("Không thấy Đối Kháng Hội, Đấu Trường Bàn Tròn, Thí Luyện Kiếm Vực hoặc Ngày Tự Do trong danh sách?",
-         "Các mục này chỉ hiện vào ngày mở: Đối Kháng Hội thứ 3, 5, 7; Đấu Trường Bàn Tròn thứ 2, 4, 6, 7; Thí Luyện Kiếm Vực thứ 4 và thứ 7; Ngày Tự Do chủ nhật. "
+         "Các mục này chỉ hiện vào ngày mở: Đối Kháng Hội thứ 3, 5, 7; Đấu Trường Bàn Tròn thứ 2, 4, 6, 7; Thí Luyện Kiếm Vực thứ 4 và thứ 7; Ngày Tự Do và vòng liên server chủ nhật. "
          "Cài đặt của chúng luôn nằm ở tab Lối Chơi Hạn Giờ."),
         ("Làm sao bỏ qua một mục trong lượt này?",
          "Bấm nút ⏭ bên cạnh mục đó ở Tổng Quan. Mục chỉ bị bỏ trong lượt đang chạy. Muốn bỏ hẳn thì bỏ tick trong tab của nó."),

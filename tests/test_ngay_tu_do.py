@@ -59,6 +59,9 @@ class Game:
                 "td_map": region == N.MAP_NEAR and at == "cờ" or region == N.MAP_FAR and at == "đường"}
         return Match(0, 0, 10, 10, 1.0) if seen.get(name) else None
 
+    class tpl:
+        get = staticmethod(lambda name: SCREEN)
+
     def tap(self, x, y):
         self.taps.append((x, y))
 
@@ -212,3 +215,66 @@ def test_real_rally_and_recovery_screens():
     game.log = lambda text: None
     x, y = N.Rally().look(game, real("ngoai_vi"), "đường", 0)
     assert 992 < x < 1272 and 650 < y < 692
+
+
+def cross():
+    return next(f for f in B.load_flows() if f["id"] == "ngay_tu_do_ls")
+
+
+@pytest.mark.parametrize("day,clock,live", [
+    (27, "20:44", False), (27, "20:45", True), (27, "21:09", True), (27, "21:10", False), (26, "20:50", False)])
+def test_cross_server_round_is_its_own_entry(day, clock, live):
+    assert B.is_live(cross(), datetime.fromisoformat(f"2026-12-{day} {clock}").replace(tzinfo=B.VN)) == live
+    step = B.resolve(cross())["steps"][0]
+    assert step["close"] == cross()["closes"] and "start" in step and "start" not in B.resolve(flow())["steps"][0]
+    assert not cross()["default"] and cross()["options"] == flow()["options"]
+
+
+@pytest.mark.parametrize("scores,left", [
+    ([1201, 1201, 1201], False),               # điểm còn lại của vòng 19:55
+    ([1201, 10, 20, 590, 598, 602], True)])
+def test_cross_server_ignores_the_score_of_the_first_round(monkeypatch, scores, left):
+    game = Game(monkeypatch, ["cờ"] * len(scores))
+    feed = iter(scores)
+    monkeypatch.setattr(N, "points", lambda reader, screen: next(feed))
+    play(game, goal=600, start="20:51")
+    assert game.left is left
+
+
+@pytest.mark.parametrize("titles,over,opened", [([True], False, True), ([False, False, True], False, True), ([False], True, False)])
+def test_waits_for_the_cross_server_map(monkeypatch, titles, over, opened):
+    game = Game(monkeypatch, [None] * 5)
+    game.see = lambda screen, name, step=None: titles[game.i]
+    monkeypatch.setattr(N, "closed_for_today", lambda closes, now: over)
+    assert N.cross_open(game, {"start": "20:51"}) is opened
+
+
+def test_real_cross_server_screens():
+    eyes = Eyes()
+    title = {"region": N.TITLE}
+    assert all(eyes.see(real(n), "td_ls_title", title) for n in ("ls_chua_dat", "ls_ban_do"))
+    assert not eyes.see(real("ban_do"), "td_ls_title", title)
+    assert [N.where(eyes, real(n)) for n in ("ls_ban_do", "ls_chuan_bi", "ls_doi_diem")] == ["bản đồ", "cờ", "cờ"]
+    assert [N.points(N.Reader(), real(n)) for n in ("ls_chuan_bi", "ls_doi_diem")] == [1201, 223]  # số đầu là 2 sát mép trái
+
+
+def test_follows_the_rally_on_the_yellow_cross_server_label():
+    logs, bot = [], Eyes()
+    bot.log = logs.append
+    rally = N.Rally()
+    assert rally.look(bot, real("ls_chua_dat"), "bản đồ", 0) is None
+    assert rally.look(bot, real("ls_ban_do"), "bản đồ", 0) == (1133, 668)
+    assert rally.look(bot, real("ls_chuan_bi"), "cờ", 5) is True and rally.arrived
+    assert rally.look(bot, real("ls_doi_diem"), "cờ", 9) == (1133, 668)  # Hội dời từ Ngoại Vi sang Tây
+    assert len(logs) == 2
+
+
+def test_stays_when_a_player_title_covers_the_map_label(monkeypatch):
+    game = Game(monkeypatch, [None] * 100)
+    monkeypatch.setattr(N, "points", lambda reader, screen: 343)
+    assert play(game) == [] and game.left is False
+
+
+def test_map_label_on_a_bright_background_still_means_the_flag():
+    assert N.where(Eyes(), real("ls_nen_sang")) == "cờ"
+    assert N.where(Eyes(), (real("ls_nen_sang") * 0.3).astype(np.uint8)) is None  # bị phủ mờ

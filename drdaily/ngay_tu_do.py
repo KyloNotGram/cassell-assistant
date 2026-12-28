@@ -1,4 +1,6 @@
-"""Ngày Tự Do trong Lối Chơi Hạn Giờ: vào quảng trường đã chọn, đứng ở cờ để nhận cống hiến, hết Thể Lực thì quay lại."""
+"""Ngày Tự Do trong Lối Chơi Hạn Giờ: vào quảng trường đã chọn, đứng ở cờ để nhận cống hiến, hết Thể Lực thì quay lại.
+
+Vòng liên server 20:45 (chỉ Top 2 Hội) cùng luật, cùng bản đồ, chỉ khác màu giao diện; bước có "start" là vòng này."""
 import time
 from datetime import datetime
 
@@ -21,7 +23,8 @@ LABEL = (1045, 600, 1268, 646)    # tên điểm tập kết, vd. "Q.Trường N
 RALLY_TRIES = 3  # bấm Tập Kết chừng này lần vẫn chưa tới thì tạm vào quảng trường đã chọn
 RALLY_REST = 60  # rồi sau chừng này giây mới thử Tập Kết lại
 WALK = 15        # giây chờ nhân vật đi tới cờ trước khi bấm lại
-POINTS = [1048, 95, 1094, 116]    # số sau chữ "Điểm:", chữ sáng trên nền tối
+POINTS = [1046, 95, 1094, 116]    # số sau chữ "Điểm:", chữ sáng trên nền tối
+TITLE = [940, 0, 1280, 42]  # chữ "Ngày Tự Do Liên Server" góc phải trên
 HEADER = (640, 40)  # thanh tiêu đề của bản đồ, không có nút nào
 JUMP = 80        # hai lần đọc liền nhau lệch hơn mức này thì coi là đọc sai
 FIGHT_GAP = 16   # sau mỗi lần khiêu chiến phải chờ 15 giây
@@ -59,6 +62,22 @@ def weakest(bot, screen):
     return None
 
 
+def flagged(bot, screen):
+    """Hội đã đặt điểm tập kết: có lá cờ cạnh tên điểm. Vòng liên server thì cờ đè lên cảnh nền, nên nhận bằng khung vàng."""
+    if bot.see(screen, "kv_flag", {"region": RALLY}):
+        return True
+    x1, y1, x2, y2 = LABEL
+    blue, green, red = np.median(screen[y1:y2, x1:x2].reshape(-1, 3), axis=0)
+    return bool(min(green, red) > 200 and blue < 130)
+
+
+def label_ink(screen):
+    """Nét chữ của tên điểm tập kết: chữ sáng nền tối, hoặc chữ đen nền vàng ở vòng liên server."""
+    x1, y1, x2, y2 = LABEL
+    gray = screen[y1:y2, x1:x2].max(axis=2).astype(np.int16)
+    return np.abs(gray - np.median(gray)) > 90
+
+
 class Rally:
     """Đi theo điểm tập kết Hội. Nhớ tên điểm để biết khi Hội dời đi nơi khác."""
 
@@ -69,10 +88,9 @@ class Rally:
         """Nút cần bấm, True khi đang lo phần tập kết (chưa cần bấm), hoặc None khi không có điểm để theo."""
         here = bot.see(screen, "kv_here", {"region": RALLY})
         button = bot.see(screen, "kv_rally", {"region": RALLY}) if not here else None
-        if not here and not (button and bot.see(screen, "kv_flag", {"region": RALLY})):
+        if not here and not (button and flagged(bot, screen)):
             return None  # Hội chưa đặt điểm
-        x1, y1, x2, y2 = LABEL
-        label = screen[y1:y2, x1:x2].min(axis=2) > 170
+        label = label_ink(screen)
         if self.label is None or (label != self.label).mean() > 0.04:
             self.label, self.arrived, self.tries, self.last = label, False, 0, -1000
             bot.log("  Đi theo điểm tập kết Hội")
@@ -94,15 +112,24 @@ class Rally:
         return button.center
 
 
+def map_label(bot, screen, region):
+    """Nhãn "Bản đồ" đang bấm được. Nền sau nhãn sáng tối tùy chỗ đứng, nên chỉ so nét chữ và độ sáng của chữ."""
+    m = bot.see(screen, "td_map", {"region": region, "any_color": True})
+    if not m:
+        return False
+    text = np.percentile(screen[m.y:m.y + m.h, m.x:m.x + m.w], 97)
+    return bool(text >= 0.65 * np.percentile(bot.tpl.get("td_map"), 97))  # tối hơn là đang bị phủ mờ
+
+
 def where(bot, screen):
     """"hồi phục" (hết Thể Lực, chưa bấm được gì), "cờ", "đường" (trong quảng trường nhưng chưa tới cờ), "bảng" (Chi tiết cứ điểm), "bản đồ" hoặc None."""
     if bot.see(screen, "td_flags"):
         return "bảng"
     if bot.see(screen, "td_rest", {"region": [440, 230, 800, 280]}):
         return "hồi phục"
-    if bot.see(screen, "td_map", {"region": MAP_NEAR}):
+    if map_label(bot, screen, MAP_NEAR):
         return "cờ"
-    if bot.see(screen, "td_map", {"region": MAP_FAR}):
+    if map_label(bot, screen, MAP_FAR):
         return "đường"
     if bot.see(screen, "td_page", {"region": [60, 10, 190, 46]}):
         return "bản đồ"
@@ -126,10 +153,24 @@ def enter(bot):
     raise FlowError("không mở được bản đồ Ngày Tự Do")
 
 
+def cross_open(bot, step):
+    """Bản đồ đã là của vòng liên server chưa. Chờ tới giờ khai trận "start" mà chưa đổi thì Hội không được dự."""
+    while True:
+        checkpoint(bot)
+        if bot.see(bot.shot(), "td_ls_title", {"region": TITLE}):
+            return True
+        if closed_for_today(step["start"], datetime.now(VN)):
+            return False
+        bot.sleep(5)
+
+
 def run(bot, step, flow_open=None):
     """Ở lại tới giờ đóng cửa. 'close' là giờ kết thúc, vd. "20:20"."""
     over = flow_open or (lambda: closed_for_today(step["close"], datetime.now(VN)))
     enter(bot)
+    if "start" in step and not cross_open(bot, step):
+        bot.log("  Không có vòng liên server: chỉ Top 2 Hội tuần này được tham gia, bỏ qua.")
+        return
     if not stay(bot, step, over):
         bot.log("  Hết giờ Ngày Tự Do, thưởng cống hiến gửi qua thư.")
 
@@ -142,19 +183,26 @@ def stay(bot, step, over):
     rally = Rally() if step["rally"] else None
     entered = walked = fought = never
     lost, tries, seen_flag = None, 0, False
+    fresh = "start" not in step  # vòng liên server lúc đầu còn hiện điểm của vòng 19:55, phải thấy điểm thấp rồi mới tin
     while not over():
         checkpoint(bot)
         screen = bot.shot()
         now = time.monotonic()
         score = points(reader, screen) if step["goal"] else None
         if score is not None:
-            if last is not None and score >= step["goal"] and 0 <= score - last <= JUMP:
+            if last is not None and score < step["goal"] and abs(score - last) <= JUMP:
+                fresh = True
+            if fresh and last is not None and score >= step["goal"] and 0 <= score - last <= JUMP:
                 bot.log(f"  Đã được {score} điểm, đủ mức {step['goal']} nên rời Ngày Tự Do. Thưởng gửi qua thư.")
                 return True
             last = score
         at = where(bot, screen)
         if at is None:  # đang hồi phục, chuyển cảnh, hoặc chữ chạy che mất nhãn
-            lost = lost or now
+            # Danh hiệu của người đứng cạnh có thể che nhãn "Bản đồ" rất lâu; còn thấy điểm thì vẫn ở trong quảng trường.
+            lost = None if points(reader, screen) is not None else lost or now
+            if lost is None:
+                bot.sleep(1)
+                continue
             if now - lost > 60:
                 if over():
                     break

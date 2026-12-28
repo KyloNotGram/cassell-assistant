@@ -37,8 +37,11 @@ def delegate(bot):
 def run(bot, step):
     bot._step({"do": "tap_xy", "at": [1219, 490], "require": HOME, "after": 3, "fixed": True, "expect": "kv_list"})
     bot._step({"do": "tap", "image": "rt_card", "threshold": 0.8, "after": 4, "fixed": True, "expect": "rt_page"})
-    bot._step({"do": "tap", "image": "rt_button", "threshold": 0.8, "after": 2, "fixed": True})
-    if not bot.wait_for("rt_box", {"timeout": 12, **NO_POPUP}):
+    for _ in range(3):  # bảng Tổng kết vòng trước hiện chậm và che mất cú bấm: đóng nó rồi bấm lại
+        bot._step({"do": "tap", "image": "rt_button", "threshold": 0.8, "after": 2, "fixed": True})
+        if bot.wait_for("rt_box", {"timeout": 8, **NO_POPUP}):
+            break
+    else:
         raise FlowError("không mở được hộp Ủy Thác")
     bot.sleep(1)
     delegate(bot)

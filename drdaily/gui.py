@@ -501,7 +501,7 @@ class App(DarkTitle, ctk.CTk):
         self.theme = ctk.CTkSegmentedButton(card, values=list(config.THEMES), command=lambda _: (self._save_settings(), self.refresh()))
         self.theme.set(self.cfg["theme"])
         self.theme.pack(anchor="w", padx=14)
-        self._note(card, "Tự động: bình thường là Norma, EVA chỉ tiếp quản khi chạy Thám Hiểm (cả Hư Cảnh: Vượt ải), Thí Luyện Kiếm Vực hoặc Ngày Tự Do.")
+        self._note(card, "Tự động: bình thường là Norma, EVA chỉ tiếp quản khi chạy Thám Hiểm (cả Hư Cảnh: Vượt ải), Thí Luyện Kiếm Vực hoặc Ngày Tự Do (cả vòng liên server).")
 
         card = self._card(tab, "Chạy nền")
         self.background = ctk.CTkSwitch(card, text="Bấm X thì ẩn xuống khay hệ thống, lịch hẹn vẫn chạy", command=self._save_settings)

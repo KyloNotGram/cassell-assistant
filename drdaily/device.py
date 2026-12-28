@@ -81,6 +81,15 @@ class Device:
     def mumu_info(self):
         if not self.manager or not self.manager.exists():
             raise DeviceError("Không tìm thấy MuMuManager.exe.")
+        for attempt in range(3):  # MuMu đang khởi động thì lệnh này hay bị quá giờ
+            try:
+                return self._mumu_info()
+            except DeviceError:
+                if attempt == 2:
+                    raise
+                time.sleep(3)
+
+    def _mumu_info(self):
         out = _run([str(self.manager), "info", "-v", self.instance]).stdout.decode("utf-8", "replace")
         try:
             data = json.loads(out)
@@ -94,6 +103,12 @@ class Device:
 
     def shutdown_mumu(self):
         _run([str(self.manager), "control", "-v", self.instance, "shutdown"], timeout=60)
+
+    def kill_mumu(self):
+        """Máy ảo treo thì bỏ qua lệnh tắt: ép đóng đúng tiến trình của máy ảo này."""
+        pid = self.mumu_info().get("pid")
+        if pid:
+            _run(["taskkill", "/F", "/FI", f"PID eq {int(pid)}", "/FI", "IMAGENAME eq MuMuNxDevice.exe"])
 
     # ---- ADB --------------------------------------------------------------
     def connect(self):

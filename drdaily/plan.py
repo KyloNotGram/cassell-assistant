@@ -110,9 +110,9 @@ def limit(flow, chosen=None):
     return option_value(opt, (chosen or {}).get("phut")) or 0 if opt else 0
 
 
-COMBAT = {"dien_tap", "odin", "giai_dau", "song_gio", "doi_khang", "kiem_vuc", "doi_khang_hoi", "cao_toc", "cot_truyen_kho", "gian_diep", "ngay_tu_do",
+COMBAT = {"dien_tap", "odin", "giai_dau", "song_gio", "doi_khang", "kiem_vuc", "doi_khang_hoi", "cao_toc", "cot_truyen_kho", "gian_diep", "ngay_tu_do", "ngay_tu_do_ls",
           "hu_canh_boss", "hu_canh_vuot_ai"}
-EVA = {"cao_toc", "cot_truyen_kho", "hu_canh_vuot_ai", "kiem_vuc", "ngay_tu_do"}  # chỉ các mục này mới chuyển giao diện sang EVA
+EVA = {"cao_toc", "cot_truyen_kho", "hu_canh_vuot_ai", "kiem_vuc", "ngay_tu_do", "ngay_tu_do_ls"}  # chỉ các mục này mới chuyển giao diện sang EVA
 
 
 def is_combat(flow):

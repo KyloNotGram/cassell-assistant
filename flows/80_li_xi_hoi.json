@@ -59,6 +59,18 @@
    ]
   },
   {
+   "do": "wait",
+   "image": "lixi_title",
+   "timeout": 8,
+   "optional": true
+  },
+  {
+   "do": "tap",
+   "image": "guild_lixi",
+   "unless": "lixi_title",
+   "expect": "lixi_title"
+  },
+  {
    "do": "scan_tap",
    "image": "lixi_own",
    "require": "lixi_title",
@@ -76,6 +88,18 @@
     250,
     220
    ]
+  },
+  {
+   "do": "wait",
+   "image": "lixi_title",
+   "timeout": 8,
+   "optional": true
+  },
+  {
+   "do": "tap",
+   "image": "guild_lixi",
+   "unless": "lixi_title",
+   "expect": "lixi_title"
   },
   {
    "do": "tap_all",

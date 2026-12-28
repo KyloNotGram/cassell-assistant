@@ -13,9 +13,9 @@ def open_on(day):
 
 def test_calendar_matches_the_game():
     """Bảng Lịch Sự Kiện trong game, tuần 13–19/12/2026."""
-    hunt, guild, sword, free, table, fun = EVENT
+    hunt, guild, sword, free, cross, table, fun = EVENT
     assert [open_on(d) for d in range(13, 20)] == [
-        {hunt, free, fun}, {hunt, table}, {guild}, {hunt, sword, table}, {guild}, {hunt, table}, {guild, sword, table, fun}]
+        {hunt, free, cross, fun}, {hunt, table}, {guild}, {hunt, sword, table}, {guild}, {hunt, table}, {guild, sword, table, fun}]
 
 
 def test_state_follows_the_clock():
@@ -28,11 +28,11 @@ def test_state_follows_the_clock():
 
 def test_today_lists_only_todays_events():
     assert E.today(at(15, 12)) == [("Đối Kháng Hội", "10:00–23:00", E.LIVE)]
-    assert [e[0] for e in E.today(at(13, 12))] == ["Săn Bắn Thế Giới", "Ngày Tự Do", "Game Giải Trí"]
+    assert [e[0] for e in E.today(at(13, 12))] == ["Săn Bắn Thế Giới", "Ngày Tự Do", "Ngày Tự Do Liên Server", "Game Giải Trí"]
     assert E.day_name(at(14, 3)) == "CN 13/12" and E.MOST == 4
 
 
 def test_days_agree_with_the_flows():
     flows = {f["id"]: f for f in B.load_flows()}
-    for name, fid in (("Đối Kháng Hội", "doi_khang_hoi"), ("Thí Luyện Kiếm Vực", "kiem_vuc"), ("Ngày Tự Do", "ngay_tu_do"), ("Đấu Trường Bàn Tròn", "ban_tron")):
+    for name, fid in (("Đối Kháng Hội", "doi_khang_hoi"), ("Thí Luyện Kiếm Vực", "kiem_vuc"), ("Ngày Tự Do", "ngay_tu_do"), ("Ngày Tự Do Liên Server", "ngay_tu_do_ls"), ("Đấu Trường Bàn Tròn", "ban_tron")):
         assert set(EVENT[name][1]) == set(range(7)) - set(flows[fid]["closed"])

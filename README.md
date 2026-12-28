@@ -39,7 +39,7 @@ Chạm vào game khi đang chạy thì ứng dụng tự tạm dừng.
 | **Sự Kiện** | Roll Đá Triết Gia miễn phí |
 | **PvP** | Sóng Gió Học Viện, Tranh Bá Đỉnh Cao, Đối Kháng Vô Song |
 | **Thám Hiểm** | Cao Tốc Tuần Hoàn, cốt truyện ải khó, vượt ải Hư Cảnh |
-| **Lối Chơi Hạn Giờ** | Thí Luyện Kiếm Vực, Đối Kháng Hội, Ủy Thác Đấu Trường Bàn Tròn, Ngày Tự Do, Ai Là Gián Điệp, Lớp Học Tư Bản |
+| **Lối Chơi Hạn Giờ** | Thí Luyện Kiếm Vực, Đối Kháng Hội, Ủy Thác Đấu Trường Bàn Tròn, Ngày Tự Do, Ngày Tự Do Liên Server, Ai Là Gián Điệp, Lớp Học Tư Bản |
 
 ## Tự chạy theo lịch
 

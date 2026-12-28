@@ -33,6 +33,21 @@ AD_CLOSE = (1104, 171)
 # Quảng cáo CloverTales tải game hiện giữa màn chờ: nút Download ở giữa là lối ra ứng dụng, nên chỉ bấm X góc phải trên.
 AD_DOWNLOAD = "ad_clovertales_download"
 AD_DOWNLOAD_CLOSE = (1103, 93)
+# Khung chung của quảng cáo MuMu, hình bên trong đổi liên tục: nhận bằng nhãn "Remove Ads" và chỉ bấm X ngay bên phải nhãn.
+AD_REMOVE = "ad_remove_ads"
+AD_REMOVE_X = 70  # từ giữa nhãn tới giữa nút X
+# Bảng thông báo ở màn đăng nhập: nút X quá giống nhiều nút khác nên nhận bằng dòng tiêu đề.
+NOTICE = "notice_board"
+NOTICE_AT = {"region": [450, 75, 700, 130], "any_color": True}
+NOTICE_CLOSE = (1163, 70)
+# Mất mạng: game phủ mờ màn hình và tự nối lại, lúc đó không được chạm gì.
+OFFLINE = "net_reconnect"
+OFFLINE_AT = {"region": [500, 385, 780, 430], "any_color": True}
+OFFLINE_WAIT = 90  # giây
+# Hộp "Kết nối của bạn đã bị ngắt, có muốn kết nối lại không?": bấm Xác nhận. Chạm vùng trống không đóng được.
+ASK_AT = {"region": [415, 300, 860, 345]}
+NET_ASK, NET_ASK_OK = "net_ask", (758, 407)
+UPDATE = "game_update"  # hộp "Phát hiện phiên bản mới": chỉ đóng được bằng cách mở lại game
 SUPPORT_REACH = 420         # nút hỗ trợ dính ở mép màn hình, bảng của nó mở ra rộng tới đây
 SUPPORT_SLOTS = (585, 420)  # độ cao để đỗ nút hỗ trợ: giữa Shop và avatar; chỗ thứ hai dùng khi cần bấm đúng đó
 PAY_ZONES = ([630, 18, 650, 38], [195, 12, 255, 54], [0, 90, 190, 600])  # thanh tiêu đề, nút về sảnh, menu trái
@@ -53,6 +68,10 @@ class StuckError(FlowError):
 
 class StuckRun(FlowError):
     """Mở lại game rồi mà vẫn kẹt: chạy tiếp các mục sau cũng chỉ lỗi theo, nên dừng cả lượt."""
+
+
+class NotOpened(DeviceError):
+    """Đã bảo mở game mà game không lên."""
 
 
 class AlreadyDone(Exception):
@@ -83,7 +102,7 @@ def game_day(now=None):
     return (now.astimezone(VN) - timedelta(hours=RESET_HOUR)).date().isoformat()
 
 
-STEP_KINDS = {"odin_ready", "plaza", "realm", "spy", "classroom", "skip_battle", "explore", "guild_war", "round_table", "sword", "workshop", "buy", "pvp", "gift", "scan_tap", "repeat", "note", "goto_task", "tap_random", "tap", "tap_xy", "tap_all", "wait", "swipe", "sleep", "home", "wait_home"}
+STEP_KINDS = {"sweep", "odin_ready", "plaza", "realm", "spy", "classroom", "skip_battle", "explore", "guild_war", "round_table", "sword", "workshop", "buy", "pvp", "gift", "scan_tap", "repeat", "note", "goto_task", "tap_random", "tap", "tap_xy", "tap_all", "wait", "swipe", "sleep", "home", "wait_home"}
 
 
 def option_value(opt, label):
@@ -227,6 +246,8 @@ def _check_steps(name, steps):
             raise FlowError(f"{name}, bước {i}: 'workshop' thiếu 'fill' hoặc 'cap'")
         if kind == "explore" and not (step.get("mode") == "stamina" or step.get("mode") in ("highway", "story") and "minutes" in step):
             raise FlowError(f"{name}, bước {i}: 'explore' sai 'mode' hoặc thiếu 'minutes'")
+        if kind == "sweep" and not {"buttons", "page", "total", "chests"} <= step.keys():
+            raise FlowError(f"{name}, bước {i}: 'sweep' thiếu 'buttons', 'page', 'total' hoặc 'chests'")
         if kind == "pvp":
             needs = {"like": ("who",), "academy": ("count",), "duel": ("keep", "final_keep")}.get(step.get("mode"))
             if needs is None or any(key not in step for key in needs):
@@ -287,6 +308,7 @@ class Bot:
         self.launched = None  # pid của máy ảo do lượt này mở
         self.on_report = None  # hàm(số trận xong, tổng số trận)
         self.restarts = 0  # số lần đã mở lại game vì kẹt màn trong lượt này
+        self.rebooted = False  # đã tắt và mở lại máy ảo trong lượt này chưa
         self.phase = ""    # quy trình đang chạy: "" chưa làm bước nào, "đang làm", "xong" các bước
         self.fence = None   # các vùng được phép chạm khi ở màn bán gói; None là không giới hạn
 
@@ -305,6 +327,20 @@ class Bot:
             raise Stopped()
 
     def shot(self):
+        """Ảnh màn hình. Đang mất mạng thì chờ game nối lại xong mới trả về."""
+        img = self._shot()
+        if OFFLINE not in self.tpl.names() or not self.see(img, OFFLINE, OFFLINE_AT):
+            return img
+        self.log("  Game đang kết nối lại server, chờ...")
+        end = time.monotonic() + OFFLINE_WAIT
+        while time.monotonic() < end:
+            self.sleep(2)
+            img = self._shot()
+            if not self.see(img, OFFLINE, OFFLINE_AT):
+                return img
+        raise StuckError("Game mất kết nối server quá lâu.")
+
+    def _shot(self):
         for _ in range(15):
             self.check_stop()
             self._wait_memory()
@@ -412,9 +448,30 @@ class Bot:
             self._tapped = False
             self.sleep(3)
             return True
+        if UPDATE in self.tpl.names() and self.see(screen, UPDATE, ASK_AT):
+            raise StuckError("Game có phiên bản mới, phải mở lại.")
+        if NET_ASK in self.tpl.names() and self.see(screen, NET_ASK, ASK_AT):
+            self.log("  Mất kết nối server, bấm kết nối lại")
+            self.tap(*NET_ASK_OK)
+            self._tapped = False
+            self.sleep(3)
+            return True
         if AD in self.tpl.names() and self.see(screen, AD, AD_AT):
             self.log("  Đóng bảng mời mua gói")
             self.tap(*AD_CLOSE)
+            self._tapped = False
+            self.sleep(1.5)
+            return True
+        if NOTICE in self.tpl.names() and self.see(screen, NOTICE, NOTICE_AT):
+            self.log("  Đóng bảng thông báo của game")
+            self.tap(*NOTICE_CLOSE)
+            self._tapped = False
+            self.sleep(2)
+            return True
+        ad = self.see(screen, AD_REMOVE) if AD_REMOVE in self.tpl.names() else None
+        if ad:
+            self.log("  Đóng quảng cáo (bấm X cạnh nhãn Remove Ads)")
+            self.tap(ad.center[0] + AD_REMOVE_X, ad.center[1])
             self._tapped = False
             self.sleep(1.5)
             return True
@@ -548,13 +605,70 @@ class Bot:
                 self.sleep(1)
             else:
                 raise DeviceError("không tắt được game")
-            self.ensure_ready()
+            self.ensure_ready(retry=False)
         except StuckRun:
             raise
         except (FlowError, DeviceError) as e:
             raise StuckRun(f"đã mở lại game mà vẫn không về được sảnh, dừng lượt chạy ({e})") from e
 
-    def ensure_ready(self):
+    def recover_device(self):
+        """Mất kết nối máy ảo giữa chừng: nối lại rồi về sảnh. Không được thì StuckRun, kẻo mọi mục sau đều lỗi theo."""
+        self.check_stop()
+        if self.restarts >= MAX_RESTARTS:
+            raise StuckRun(f"máy ảo lại mất kết nối sau {MAX_RESTARTS} lần cứu, dừng lượt chạy")
+        self.restarts += 1
+        self.log(f"Mất kết nối máy ảo, đang nối lại (lần {self.restarts}/{MAX_RESTARTS})...")
+        try:
+            self.fence = None
+            self.ensure_ready()
+        except StuckRun:
+            raise
+        except (FlowError, DeviceError) as e:
+            raise StuckRun(f"không nối lại được máy ảo, dừng lượt chạy ({e})") from e
+
+    def ensure_ready(self, retry=True):
+        """Máy ảo và game sẵn sàng, đang ở sảnh. retry: mở game mà kẹt thì được tắt đi mở lại."""
+        self.dev.mumu_info()  # thiếu MuMuManager thì báo ngay, không thử mở lại máy ảo
+        try:
+            self._start_device()
+        except DeviceError as e:
+            if self.rebooted:
+                raise
+            self.rebooted = True
+            self.log(f"Máy ảo không trả lời ({e}) Tắt và mở lại máy ảo...")
+            self._stop_device()
+            self._start_device()
+        if self.dev.game_running():
+            try:
+                self.go_home()
+            except StuckError:
+                if not retry:
+                    raise
+                self.restart_game()
+            return
+        self.log("Mở game...")
+        try:
+            self.dev.launch_game()
+            self._wait_landscape(120)
+            self.go_home(timeout=240)
+        except (StuckError, NotOpened):
+            if not retry:
+                raise
+            self.restart_game()
+
+    def _stop_device(self):
+        self.dev.shutdown_mumu()
+        for wait in (30, 15):
+            end = time.monotonic() + wait
+            while time.monotonic() < end:
+                if not self.dev.mumu_info().get("is_process_started"):
+                    return
+                self.sleep(2)
+            self.dev.kill_mumu()
+        if self.dev.mumu_info().get("is_process_started"):
+            raise DeviceError("Không tắt được máy ảo đang treo, hãy khởi động lại MuMu.")
+
+    def _start_device(self):
         info = self.dev.mumu_info()
         opened = not info.get("is_process_started")
         if opened:
@@ -573,16 +687,6 @@ class Bot:
         self.log(f"Đã kết nối {self.dev.connect()}")
         if opened and self.close_manager and power.close_manager():
             self.log("Đã đóng cửa sổ quản lý MuMuPlayer.")
-        if not self.dev.game_running():
-            self.log("Mở game...")
-            self.dev.launch_game()
-            self._wait_landscape(60)
-            self.go_home(timeout=240)
-        else:
-            try:
-                self.go_home()
-            except StuckError:
-                self.restart_game()
 
     def _wait_landscape(self, timeout):
         end = time.monotonic() + timeout
@@ -592,7 +696,7 @@ class Bot:
             if img.shape[1] > img.shape[0] and self.dev.game_running():
                 return
             self.sleep(3)
-        raise DeviceError("Game không mở lên được.")
+        raise NotOpened("Game không mở lên được.")
 
     # ---- chạy quy trình ---------------------------------------------------
     def wait_for(self, name, step=None):
@@ -719,6 +823,10 @@ class Bot:
         elif kind == "explore":
             from .explore import run
             run(self, s)
+            return
+        elif kind == "sweep":
+            from .explore import sweep
+            sweep(self, s)
             return
         elif kind == "pvp":
             from .pvp import run
@@ -889,7 +997,18 @@ def _attempt(bot, flow):
     try:
         bot.run_flow(flow)
     except (FlowError, DeviceError) as e:
-        if bot.dev.game_running():
+        try:
+            running = bot.dev.game_running()
+        except DeviceError:
+            phase = bot.phase
+            bot.recover_device()
+            if phase == "xong":
+                return
+            if phase and flow.get("spends"):
+                raise FlowError("máy ảo mất kết nối giữa chừng; không tự chạy lại vì quy trình này có thể tốn Kim Cương") from e
+            bot.run_flow(flow)
+            return
+        if running:
             if not isinstance(e, StuckError):
                 raise
             phase = bot.phase
